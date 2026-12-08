@@ -16,3 +16,4 @@
       * [3.2.3.2 SCM Payment](3.2%20Oracle%20ERP%20Data%20Server/3.2.3%20Action%20Requests/3.2.3.2%20SCM%20Payment/HOME)
       * [3.2.3.3 SCM Requisition](3.2%20Oracle%20ERP%20Data%20Server/3.2.3%20Action%20Requests/3.2.3.3%20SCM%20Requisition/HOME)
       * [3.2.3.4 AR Invoice](3.2%20Oracle%20ERP%20Data%20Server/3.2.3%20Action%20Requests/3.2.3.4%20AR%20Invoice/HOME)
+      * [Claude outputs](3.2%20Oracle%20ERP%20Data%20Server/3.2.3%20Action%20Requests/Claude%20outputs/HOME)

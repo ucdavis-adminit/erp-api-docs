@@ -153,7 +153,7 @@ The GL and PPM chartstring lookups are described in the [GL Journal summary](../
 | requesterEmailAddress | EmailAddress!                        | Email address of the Oracle user requesting the purchase. Must match the user's email in Oracle exactly, and the user must be active and hold the requester role. See validations. |
 | description           | NonEmptyTrimmedString240!            | Description of the requisition. Unsupported characters are replaced with spaces. |
 | justification         | NonEmptyTrimmedString1000            | **Deprecated.** Not visible in the Oracle UI and not used. |
-| transactionDate       | LocalDate                            | Date used to check that the supplier hasn't reached its end date. Defaults to today. |
+| transactionDate       | LocalDate                            | Date used to check that the supplier and supplier site haven't reached their end dates. Defaults to today. |
 | agreementNumber       | NonEmptyTrimmedString30              | Optional purchase agreement to order against. Must be open and within its start and end dates. |
 | lines                 | `[ScmPurchaseRequisitionLineInput!]!` | One or more requisition lines. See below. |
 
@@ -242,7 +242,7 @@ The data checks don't stop at the first problem. Every error found is returned i
 ### Defaults Applied Before Validation
 
 * `requestedDeliveryDate`: if omitted on a line, set to 7 days after the submission date.
-* `transactionDate`: if omitted, today's date is used for the supplier date check.
+* `transactionDate`: if omitted, today's date is used for the supplier and supplier site date checks.
 * `batchRequest`: always set to `false`. Requisitions aren't batched.
 * Consumer settings: the API looks up the mapping for your consumer ID, your `requisitionSourceName` and the category `SCM Requisition`. If the integration team has set feature flags on that mapping (for example to allow a PPM project in GL segments), they relax the matching rules below.
 
@@ -253,6 +253,8 @@ The data checks don't stop at the first problem. Every error found is returned i
 * `supplierNumber` must exist in `ScmSupplier`.
 * The supplier's end date, if it has one, must not be before the `transactionDate`.
 * `supplierSiteCode` must be a site of that supplier.
+* The site must be flagged as a purchasing site.
+* The site's effective end date, if it has one, must not be before the `transactionDate`.
 
 #### Requester
 
@@ -296,9 +298,8 @@ Only checked when `agreementNumber` is provided.
 #### Distributions
 
 * Each distribution needs either GL segments (`glSegments` or `glSegmentString`) or PPM segments (`ppmSegments` or `ppmSegmentString`).
-* A distribution can't have both `glSegments` and `ppmSegments`.
+* A distribution can't have both GL and PPM values, in either format. For example, `glSegmentString` with `ppmSegments` is rejected.
 * A distribution can't have both `glSegments` and `glSegmentString`. If any distribution on a line breaks this rule, the other chartstring checks for that line are skipped until it is fixed.
-* If `glSegmentString` and `ppmSegments` are both sent, the GL string is used and the PPM segments are ignored. Send only one.
 * If `ppmSegments` and `ppmSegmentString` are both sent, `ppmSegments` is used.
 * Distribution `amount` isn't checked against the line total.
 
@@ -342,7 +343,7 @@ The payload sent to Oracle can differ from what you submitted. The stored reques
 Oracle may still reject a requisition that passes the API for these reasons. Any such failure appears in `processingResult` on a later status check.
 
 * `requisitionSourceName` isn't checked against a list of allowed sources.
-* The supplier's start date and the supplier site's purchasing-site flag and effective dates aren't checked.
+* The start dates of the supplier and the supplier site aren't checked.
 * The agreement isn't checked against the supplier.
 * Distribution `amount` isn't compared with the line amount.
 * `supplierItem` isn't validated.
@@ -354,21 +355,23 @@ Oracle may still reject a requisition that passes the API for these reasons. Any
 <!-- tells: off -->
 | Message                                                                                                  | Property |
 | -------------------------------------------------------------------------------------------------------- | -------- |
-| Requisition lines cannot be empty.                                                                       | `invoiceLines` |
-| Invoice lines cannot exceeds %d.                                                                         | `invoiceLines.length` |
+| Requisition lines cannot be empty.                                                                       | `lines` |
+| Requisition lines cannot exceed %d.                                                                      | `lines.length` |
 | Supplier Number (%s) is invalid.                                                                         | `ScmPurchaseRequisition.supplierNumber` |
-| The given supplier (%s) is not eligible because the Purchase Order date: %s is not within the supplier active end date. | (not set) |
+| The given supplier (%s) is not eligible because the Purchase Order date: %s is not within the supplier active end date. | `ScmPurchaseRequisition.supplierNumber` |
 | Supplier Site Code (%s) is invalid.                                                                      | `ScmPurchaseRequisition.supplierSiteCode` |
+| The given supplier site (%s) is not eligible for use on Purchase Order documents.                        | `ScmPurchaseRequisition.supplierSiteCode` |
+| The given supplier site (%s) is not eligible because the Purchase Order date: %s is not within the supplier site active end date. | `ScmPurchaseRequisition.supplierSiteCode` |
 | User (%s) is invalid.                                                                                    | `requesterEmailAddress` |
 | User (%s) is inactive                                                                                    | `requesterEmailAddress` |
-| Preparers must have the 'UCD_PORE_ADVANCED_PROCUREMENT_REQUESTER_JR' role in oracle to be listed as the preparer on a Requisition. | (not set) |
+| Preparers must have the 'UCD_PORE_ADVANCED_PROCUREMENT_REQUESTER_JR' role in oracle to be listed as the preparer on a Requisition. | `requesterEmailAddress` |
 | %s is an unknown Agreement Number                                                                        | `supplierAgreement` |
 | Agreement status of %s is not eligible for use on new requisitions.                                      | `supplierAgreementDocumentStatus` |
 | Agreement ended on %s. It may not be used on new requisitions.                                           | `supplierAgreementDate` |
 | Unit of measure (%s) is not valid.                                                                       | `lines.unitOfMeasure` |
 | Purchasing category (%s) is not valid.                                                                   | `lines.purchasingCategoryName` |
-| Delivery location code (%s) is not valid.                                                                | `lines.deliveryToLocationCode` |
-| Delivery dates must be on or after today's date.                                                         | `lines.deliveryDate` |
+| Delivery location code (%s) is not valid.                                                                | `lines[n].deliveryToLocationCode` |
+| Delivery dates must be on or after today's date.                                                         | `lines[n].requestedDeliveryDate` |
 | LineType (%s) for line #%s is not valid, must be either 'Quantity' or 'Fixed_Price'.                     | `lines.lineType` |
 | Line #%s has lineType 'Quantity', which must include values for (quantity) and (unitPrice).             | `lines.lineType` |
 | Line #%s has lineType 'Quantity', which must not include a value for (amount) field.                    | `lines.lineType` |
@@ -376,18 +379,15 @@ Oracle may still reject a requisition that passes the API for these reasons. Any
 | Line #%s has lineType 'Fixed_Price', which must not include values for (quantity) or (unitPrice) fields. | `lines.lineType` |
 | Line %d: Cannot have both Quantity and Percent on the distributions.                                     | `lines.quantity` |
 | Line %d: Total Quantity on distributions must equal Line Quantity.                                       | `lines.quantity` |
-| (blank message)                                                                                          | `lines.percent` |
+| Line %d: Distribution Percentages must total to 100.                                                     | `lines.percent` |
 | Line #%d, Distribution #%d has both glSegments and glSegmentString, which is not allowed.                | `lines.distributions` |
+| Line #%d, Distribution #%d has both GL and PPM segment values, which is not allowed.                     | `lines[n].distributions[n]` |
 | You must provide exactly one of glSegments or ppmSegments                                                | `lines` |
-| Requisition requests must use an expense account. %s is not an expense account                           | `lines[n].distribution[n].account` |
+| Requisition requests must use an expense account. %s is not an expense account                           | `lines[n].distributions[n].glSegments.account` |
 | Expenditure Type (%s) is not valid for purchasing Category (%s).                                         | `lines.purchasingCategoryName` |
 <!-- tells: on -->
 
-Notes on the table:
-
-* The two "lines" limit messages are shared with the invoice payment request, so they mention invoice lines.
-* Distribution percentages that don't total 100 currently come back with a blank message and the property `lines.percent`.
-* "(not set)" means the server doesn't currently fill in a property name for that error.
+Line and distribution numbers in messages start at 1. The `[n]` indexes in property paths start at 0, so `lines[0].distributions[1]` is the second distribution on the first line. GL and PPM chartstring errors use the same paths, for example `lines[0].distributions[1].glSegments.fund`.
 
 
 #### Data Object to Oracle Mapping
