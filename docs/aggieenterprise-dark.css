@@ -66,6 +66,19 @@
 }
 
 /* Right TOC Sidebar */
+
+/* Keep in sync with aggieenterprise.css - see the comment there for why. */
+@media screen and (min-width: 1301px) {
+  .page_toc {
+    top: 0;
+    max-height: 100vh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+    padding-bottom: 1.5rem;
+  }
+}
+
 .page_toc div[class^="lv"] a span {
   color: var(--ucd-blue-10);
   text-decoration: none;

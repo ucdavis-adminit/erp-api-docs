@@ -66,6 +66,32 @@
 }
 
 /* Right TOC Sidebar */
+
+/*
+ * docsify-page-toc pins .page_toc with `position: fixed` but sets no height or
+ * overflow, so on long pages the tail of the contents list runs off the bottom
+ * of the viewport with no way to reach it.  Bound it to the viewport and let it
+ * scroll on its own.
+ *
+ * The plugin lays the TOC out at the very top of the content column (top: 0),
+ * which is restated here so the height math is not relying on the static
+ * position.  Guarded to the wide layout only: below 1300px the plugin switches
+ * .page_toc to `position: relative` and drops it inline above the article,
+ * where it should grow freely and scroll with the page.
+ */
+@media screen and (min-width: 1301px) {
+  .page_toc {
+    top: 0;
+    max-height: 100vh;
+    overflow-y: auto;
+    /* don't let a TOC scrolled to its end start scrolling the article behind it */
+    overscroll-behavior: contain;
+    /* reserve the scrollbar track so entries don't sit under it */
+    scrollbar-gutter: stable;
+    padding-bottom: 1.5rem;
+  }
+}
+
 .page_toc div[class^="lv"] a span {
   color: var(--ucd-blue-100);
   text-decoration: none;

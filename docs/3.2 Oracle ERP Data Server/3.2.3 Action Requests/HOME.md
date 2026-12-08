@@ -15,7 +15,7 @@
 
 #### Supply Chain Management / PTP
 
-* [`ScmRequisition`](/3%20GraphQL%20API/3.2%20Oracle%20ERP%20Data%20Server/3.2.3%20Action%20Requests/3.2.3.3%20SCM%20Requisition/HOME)
+* [`ScmPurchaseRequisition`](/3%20GraphQL%20API/3.2%20Oracle%20ERP%20Data%20Server/3.2.3%20Action%20Requests/3.2.3.3%20SCM%20Requisition/HOME)
   * Creation of new purchasing requisitions
 * [`ScmInvoicePayment`](/3%20GraphQL%20API/3.2%20Oracle%20ERP%20Data%20Server/3.2.3%20Action%20Requests/3.2.3.2%20SCM%20Payment/HOME)
   * Creation of PO Invoice and Non PO Payment Requests
