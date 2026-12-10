@@ -5,215 +5,226 @@
 
 #### Overview
 
-This request allows the submitting boundary application to create payment request in the Oracle Financials system.  It accepts the provided data for a single payment and runs validation prior to storing it for processing by the integration platform.
+This request allows the submitting boundary application to create a supplier invoice (a PO invoice or a non-PO payment request) in the Oracle Financials system. It accepts the provided data for a single invoice and runs validation prior to storing it for processing by the integration platform.
 
+See [Validations](/3%20GraphQL%20API/3.2%20Oracle%20ERP%20Data%20Server/3.2.3%20Action%20Requests/3.2.3.2%20SCM%20Payment/HOME?id=scminvoicepayment-api-validations) for the full list of checks, including the values the API changes on your behalf before submission.
 
 #### Access Controls
 
-* Required Role: `erp:writer-payment`
-* Required Role: `erp:reader-supplier`
+* `scmInvoicePaymentCreate` and the status queries require the `erp:writer-payment` role.
+* `scmInvoicePaymentSearch` requires the `erp:reader-refdata` role.
+
+The mutation runs its supplier, purchase order and chartstring checks internally, so it needs no other roles.
 
 #### Basic Use
 
-1. Consumer calls the operation providing a data payload with the proper structure.
-2. API Server will perform validation against locally extracted Oracle ERP data.
-3. A failure in these initial validations will result in an error response being returned and no request being generated.
-4. Passing initial validation will save and submit the request to the integration platform for processing.
-5. A request tracking ID will be generated and returned to allow for the consumer to check on the status of the request and obtain results when completed.
+1. Call `scmInvoicePaymentCreate` with a `ScmInvoicePaymentRequestInput` payload.
+2. The GraphQL server checks the structure, required fields, formats and maximum lengths. Problems here come back in the standard GraphQL `errors` array.
+3. The API server runs the invoice-specific validations against a local copy of Oracle data.
+4. If any validation fails, the response has `requestStatus.requestStatus = REJECTED` and the errors are in `validationResults`. Nothing is saved. Fix the payload and submit again with the same `consumerTrackingId`.
+5. If validation passes, the request is saved with status `PENDING` and the response includes a `requestId`.
+6. Later, call `scmInvoicePaymentRequestStatus` with the `requestId` (or `scmInvoicePaymentRequestStatusByConsumerTracking` with your tracking ID) to see whether Oracle accepted the invoice.
+
+Two header flags behave specially on this request:
+
+* `validateOnly: true` runs every validation and returns `VALIDATED` when the payload passes. The request isn't saved or sent to Oracle, and the tracking ID stays available.
+* `batchRequest` is not supported. The server sets it to `false` whatever you send.
 
 #### Operations
 
-##### `scmInvoicePaymentRequest`
+##### `scmInvoicePaymentCreate`
+
+> Validates a supplier invoice and, if it passes, saves it for submission to Oracle. Returns the request status and any validation errors.
 
 * **Parameters**
   * `data : ScmInvoicePaymentRequestInput!`
 * **Returns**
   * `ScmInvoicePaymentRequestStatusOutput!`
 
+##### `scmInvoicePaymentRequestStatus`
 
-#### API Validations (TO COMPLETE)
+> Gets the status of a previously submitted request by the API-assigned request ID.
 
-##### Per GraphQL Data Model and Type Resolvers
+* **Parameters**
+  * `requestId : UUID!`
+* **Returns**
+  * `ScmInvoicePaymentRequestStatusOutput`
 
-> These validations will be enforced by the GraphQL parser and data type definitions.
+##### `scmInvoicePaymentRequestStatusByConsumerTracking`
 
-* Valid JSON data structure.
-* Required fields (enforced by GraphQL data model)
-* Ensure required fields are non-blank. (enforced by GraphQL data model)
-* Ensure fields are formatted properly (enforced by GraphQL data model - and custom code if needed)
-* Verify maximum lengths on fields.  (Delegate using custom data types if possible.)
-  * (e.g., `TrimmedNonEmptyString240`)
+> Gets the status of a previously submitted request by the `consumerTrackingId` you sent in the header.
 
-##### Request Header Checks
+* **Parameters**
+  * `consumerTrackingId : String!`
+* **Returns**
+  * `ScmInvoicePaymentRequestStatusOutput`
 
-* Confirm if `consumerTrackingId` previously used and reject if found in the action request table.
+##### `scmInvoicePaymentRequestStatusByConsumerReference`
 
-##### Data Validation
+> Gets the status of a previously submitted request by the `consumerReferenceId` you sent in the header.
 
-* Validate LineType:  LINE_TYPE_LOOKUP_CODE
-  * The code you enter must be ITEM, TAX, MISCELLANEOUS, or FREIGHT. Validate against lookup codes stored in the AP_LOOKUP_CODES table
-* Validate InvoiceType: INVOICE_TYPE_LOOKUP_CODE
-  * The value must be Credit or Standard. The invoice type must correspond to the invoice amount. For example, Credit invoices must have invoice Amounts less than zero.
-* Validate unitOfMeasureCode: this will probably be enum? `ErpUnitOfMeasure`
-* Validate paymentTerms: `ScmPaymentTerm`
-* Check that Supplier is valid. Validate supplierNumber: `ScmSupplier.supplierNumber`
-  * scm_supplier table
-* Ensure that the Site is valid. Validate supplierSiteCode: `ScmSupplier.supplierNumber.suppliers.supplierSiteCode`
-  * scm_supplier_site table
-* Check that there is not a previously submitted pending or successful request with the same transaction number for the API consumer.
-* Verify transaction date within last month?
-* Verify no line was given both GL and POET segments.
-* Validate glSegment
-* Validate glSegment String
-* Validate ppmSegment:
-  * Validate POET (Project, Organization, Expenditure, Task).
-* If submitted, verify PO Number is valid
-* If submitted, verify Project code is valid
-  * Check if contact number is valid when submitted
-  * Check if task number is valid when submitted
-  * Check if expenditure organization is valid when submitted
-  * Check if expenditure type is valid when submitted
-  * Check if funding Source is valid when submitted
-* Validate Invoice Number (Verify against `ap_invoices_all`).
-  * If the Invoice Number already exists in the system for a given Vendor in a given Operating Unit, then another Invoice cannot be created with the same Invoice Number.Example: (<http://oraclelabs.phaniadivi.com/2017/08/oracle-payables-invoice-interface-validating-invoice-number/>)
-* Validate Vendor Name.
-  * The Validation logic should check to see if a vendor already exists for that vendor number. If Yes, then an Invoice can be created for that Supplier. Else, since that Supplier doesn’t exist, Invoices cannot be created against that supplier and the validation should result in error. Example: (<http://oraclelabs.phaniadivi.com/2017/08/oracle-payables-invoice-interface-validate-vendor-number/>)
-* Validate PO number if one is provided.
-* Validate Invoice Type (Enum: STANDARD, PREPAYMENT, CREDIT, DEBIT)
-* Validate Invoice Amount
-  * Validate Sum of Line Amount equals Invoice Amount
-* Validate Payment Method Code.
-* Validate Line Type (Enum: ITEM, FREIGHT, MISCELLANEOUS).
+* **Parameters**
+  * `consumerReferenceId : String!`
+* **Returns**
+  * `ScmInvoicePaymentRequestStatusOutput`
 
+##### `scmInvoicePaymentSearch`
 
+> Searches invoices in the Oracle data extract that came from your invoice sources. Provide an `invoiceNumber`, or a `supplierNumber` with an `invoiceDate` range of 30 days or less.
+
+* **Parameters**
+  * `filter : ScmInvoicePaymentFilterInput!`
+* **Returns**
+  * `ScmInvoicePaymentSearchResults!`
 
 
 <!--BREAK-->
-#### ScmInvoicePayment API Validations
+## ScmInvoicePayment API Validations
 
-##### Per GraphQL Data Model and Type Resolvers
+Validation runs in two stages. The GraphQL server checks the payload's shape first; if that fails you get a standard GraphQL `errors` array and no request status. If the shape is fine, the API runs the data checks below against a local copy of Oracle data.
 
-> These validations will be enforced by the GraphQL parser and data type definitions.
+The data checks don't stop at the first problem. Every error found is returned in `validationResults.errorMessages`, with the matching property path at the same index in `validationResults.messageProperties`. Any error rejects the whole request.
+
+### Per GraphQL Data Model and Type Resolvers
+
+> Enforced by the GraphQL parser and the data types in the schema.
 
 * Valid JSON data structure.
-* Required fields (enforced by GraphQL data model)
-* Ensure required fields are non-blank. (enforced by GraphQL data model)
-* Ensure fields are formatted properly (enforced by GraphQL data model - and custom code if needed)
-* Verify maximum lengths on fields.  (Delegate using custom data types if possible.)
-  * (e.g., `TrimmedNonEmptyString240`)
-* `lineType`  The code you enter must be ITEM, TAX, MISCELLANEOUS, or FREIGHT which is enforced by enum.
-* `invoiceType` The value must be CREDIT, STANDARD, PREPAYMENT or DEBIT which is enforced by enum.
+* Required fields are present: `businessUnit`, `invoiceDescription`, `invoiceAmount`, `invoiceNumber`, `invoiceSourceCode`, `invoiceType`, `supplierNumber`, `supplierSiteCode` and `invoiceLines`, and `itemName`, `itemDescription`, `lineAmount` and `lineType` on every line.
+* `NonEmptyTrimmedString*` fields are non-blank after trimming and within their maximum length (for example `invoiceNumber` ≤ 50 characters and `supplierSiteCode` ≤ 15 characters).
+* `accountingDate` and `invoiceDate` are `YYYY-MM-DD` dates.
+* `invoiceType` is `STANDARD`, `CREDIT`, `DEBIT` or `PREPAYMENT`.
+* `lineType` is `ITEM`, `TAX`, `MISCELLANEOUS` or `FREIGHT`.
+* `quantity` is greater than zero and `purchaseOrderLineNumber` is a positive integer.
+* `GlSegmentInput` has `entity`, `fund`, `department` and `account`, and every segment matches its format.
+* `PpmSegmentInput` has `project`, `task`, `organization` and `expenditureType`.
+* `glSegmentString` and `ppmSegmentString` match their delimited formats.
 
-##### Request Header Checks
+### Request Header Checks
 
-* Validate Invoice Source
-  * Verify invoiceSource is allowed for API consumer. (TBD - We will want to link the API Consumer authentication identifier to the invoice sources.)
-* Confirm if `consumerTrackingId` previously used and reject if found in the action request table.
+* `boundaryApplicationName` must be provided.
+* The consumer ID taken from your API credentials must exist and be enabled. (Any `consumerId` in the header is replaced with the authenticated one.)
+* `consumerTrackingId` must not match a request you previously submitted successfully. Rejected and `validateOnly` requests aren't saved, so you can reuse their tracking IDs.
 
-##### Data Validation
+### Defaults Applied Before Validation
 
-* **Overall**
+* `batchRequest`: always set to `false`. Invoice payments aren't batched.
+* `invoiceDate`: if omitted, today's date is used for the supplier and supplier site date checks.
+* Consumer settings: the API looks up the mapping for your consumer ID, your `invoiceSourceCode` and the category `AP Invoice`. If the integration team has set [feature flags](/6.X%20Integration%20Platform%20Infrastructure/6.5%20Support%20Tables/6.5.2%20Consumer%20Information/HOME?id=consumer-feature-flags) on that mapping, they relax the GL and PPM segment rules below.
 
-  * Verify that a non-zero number of journal lines have been provided.
-  * Verify number of lines `<=` 1000 (Preliminary number - should be a constant we can adjust easily via config options)
-  * Verify no line was given both GL and POET segments.
-  * Verify that any field provided by the consumer that has a valid list of values in Oracle contains a valid and active value.
-  * Validate unitOfMeasureCode: validate against  `ErpUnitOfMeasure`
-  * Validate paymentTerms: verify that term is one of the following: `ArPaymentTerm`
-  * Check that Supplier is valid. Validate supplierNumber: `ScmSupplier.supplierNumber`
-    * scm_supplier table
-  * Ensure that the Site is valid. Validate supplierSiteCode: `ScmSupplier.supplierNumber.suppliers.supplierSiteCode`
-    * scm_supplier_site table
-  * Check that there is not a previously submitted pending or successful request with the same transaction number for the API consumer.
-  * Verify transaction date within last month?
-  * Verify no line was given both GL and POET segments.
-  * If submitted, verify purchaseOrderNumber is valid. Question: How to do this? We need table to query.
-  * Validate Invoice Number does not exist for given Supplier. (Verify against `ap_invoices_all`).
-    * If the Invoice Number already exists in the system for a given Vendor in a given Operating Unit, then another Invoice cannot be created with the same Invoice Number.Example: (<http://oraclelabs.phaniadivi.com/2017/08/oracle-payables-invoice-interface-validating-invoice-number/>)
-* Validate Vendor Name.
-  * The Validation logic should check to see if a vendor already exists for that vendor number. If Yes, then an Invoice can be created for that Supplier. Else, since that Supplier doesn’t exist, Invoices cannot be created against that supplier and the validation should result in error. Example: (<http://oraclelabs.phaniadivi.com/2017/08/oracle-payables-invoice-interface-validate-vendor-number/>)
-* Validate Invoice Amount
-  * Validate Sum of Line Amount equals Invoice Amount
-* Validate Payment Method Code.
+### Data Validation
 
+#### Invoice Source
 
+* Your consumer ID must have an enabled consumer mapping for this `invoiceSourceCode` with the category `AP Invoice`.
 
-* **GL Transactions**
-* GL is save in `DIST_CODE_CONCATENATED`
-  * Verify values given in GL segments
-    * values in each each line's segments.
-    * If the program, project, or activity fields have an invalid value, replace with all zeroes.
-    * If the purpose has an invalid value, and is not required per the CVR rules below, replace with zeroes.
-    * The project in `glSegments` must be a GL-only project.  It must have `GLG000000A` as a parent.  (Use direct parent for now, there is no plan to make the hierarchy multi-level.)
-    * Segment must not be a summary value and must allow detail posting. **(TODO)**
-  * Verify Accounting Period if given.  It must exist and be open.  Assign current accounting period if missing.  Fail if an invalid period was given.
-  * Verify that any field which has a valid list of values contains a valid value.
+#### Supplier
 
-  * **Boundary API Additional Restrictions**
-    * _Net Position Accounts are not allowed_
-      * If the account descends from 30000X, fail validation.
-    * _PPM Offset Account is not allowed_
-      * If the account == `TBD`, fail validation.
-  * **Validate via Combination Code** **(TODO)**
-    * Check if the combination of the 11 GL segments is a known, valid combination.
-    * Using the GlAccountingCombination, check if the combination is valid is known and is active and valid for the given accounting date.  If so, CVR rules do not need to be run.  Oracle will allow any valid combination even if does not match the current CVR rules.  There is no validation failure for this rule.  This is only to short-circuit the CVR rules.
-    * Must be open for detail posting, and not a summary combination code.
-  * **CVR Matching Rules (message then technical rule)**
-    * _Purpose is required for Expense Accounts (OPER_ACC_PURPOSE_1)_
-      * If the account descends from 50000B, then the purpose must be a non 00 value.
-    * _Financial Aid Expenses must have Student Financial Aid purpose code 78 (OPER_ACC_PURPOSE_4)_
-      * If the account descends from 51000A, then the purpose code must be 78.
-    * _Purpose code 78 (Student Financial Aid) must only be used with Financial Aid Expenses (OPER_ACC_PURPOSE_5)_
-      * If the purpose code is 78, then the account must descend from 51000A.
-    * _Auxiliary Funds should only be used for Auxiliary Enterprise (76) purposes (OPER_FUND_PURPOSE)_
-      * If the fund is a descendent of 1100C, then purpose code must be 76.
-    * _Purpose code 76 (Auxiliary Enterprises) must only be used with Financial Auxilary Funds (OPER_PURPOSE_FUND)_
-      * If the purpose code is 76, then the fund must descend from 1100C.
-    * _Funds held for others (Account 22700D) should only be used with Agency Fund (Fund 5000C) (AGENCY_FUND_ACCT)_
-      * If the account descends from 22700D, then the fund must descend from 5000C.
-    * _Sub-contract services (53300B) should only be used on Grant and Contract Funds (2000B)_
-      * If the account is a descendent of 53300B, then the fund must be descended from 2000B.
+* `supplierNumber` must exist in `ScmSupplier`.
+* The supplier's end date, if it has one, must not be before the `invoiceDate`.
+* `supplierSiteCode` must be a site of that supplier.
+* The site must be flagged as a pay site.
+* The site's effective end date, if it has one, must not be before the `invoiceDate`.
 
-* **PPM Costs**
+#### Invoice
 
-  * Verify values given in each PPM segment
-    * values in each each line's segments.
-  * Verify lines have complete PPM segments (project, task, organization, expenditure type)
-    * Verify Award and Funding Source populated and valid if the Project has a Sponsored Project type. (per `sponsoredProject` flag on the project type)
-      * This would be after derivation of the award and funding source from the project if not provided by the end user.
-  * **Validate Project**
-    * _Project is not Active_
-      * `projectStatus` = `ACTIVE`
-    * _Costs can not be assigned to template projects_
-      * `templateProject` = false
-    * _Given accounting date (yyyy-mm-dd) is not within the project start and completion dates._
-      * Check accounting date against the `projectStartDate` and `projectCompletionDate`s.
-  * **Validate Task**
-    * _Summary tasks may not record costs_
-      * is lowest level (`lowestLevelTask`)
-    * _Task does not accept costs_
-      * marked as `chargeable`
-    * _Given accounting date (yyyy-mm-dd) is not within the task start and completion dates._
-      * Check accounting date against the `taskStartDate` and `transactionCompletionDate`s.
-* **Validate Expenditure Type**
-  * Attempt a full match of the given value against the expense type table.  If that fails, and the string is longer than 6 characters, attempt a lookup against the first 6 characters of the expense type.
-  * Populate the output with the full name of the expense type.  (This should be the GL account code plus its name.)
-  * _Expenditure Type is not active_
-    * is active
-    * is not outside of start and end dates (`expenditureTypeStartDate` - `expenditureTypeEndDate`)
-* **Validate Expenditure Organization**
-  * Attempt a full match of the given value against the organization table.  If that fails, and the string is longer than 7 characters, attempt a lookup against the first 7 characters of the organization name.
-  * Accounting date falls within expense org dates (`effectiveStartDate` and `effectiveEndDate`)
-  * Populate the output with the full name of the organization.  (This should be the financial department code plus the name.)
-* **Award and Funding Source**
-  * If `sponsoredProject` is false, then no award or funding source may be provided.  _Do not provide an award or funding source except on sponsored projects._
-  * Otherwise verify the values if present at that they are linked to the given project.
-  * **Validate Award**
-    * If provided, the award must be linked to the project.  If not, populate the output with the default award.
-    * The accounting date must be between the start date and `closeDate` of the award.
-  * **Validate Funding Source**
-    * If provided, the award must be linked to the project.  If not, populate the output with the default award.
-    * The accounting date must be between the `fundingSourceFromDate` and `fundingSourceToDate` of the funding source.
+* `invoiceNumber` must not already exist in Oracle for the same supplier and supplier site.
+* `paymentTerms`, if provided, must match an `ScmPaymentTerm` name exactly.
+* `accountingDate`, if provided, must fall in an AP accounting period with status *Open* or *Future*.
+
+#### Purchase Order
+
+Only checked when `purchaseOrderNumber` is provided.
+
+* The PO must exist for the given supplier and supplier site.
+* Its document status must be `OPEN`.
+* Every invoice line except `TAX` and `FREIGHT` lines needs a `purchaseOrderLineNumber`, and that number must be a line on the PO.
+* When the PO line has the line type `Quantity`, the invoice line must include `quantity`, `unitPrice` and `unitOfMeasure`. On `ITEM` lines:
+  * `quantity` must not be more than the quantity on the PO line;
+  * `unitOfMeasure` must match the PO line's unit of measure.
+* The unit price isn't compared with the PO.
+
+#### Lines
+
+* At least one line is required.
+* No more than 10,000 lines. (The limit is set by the `MAXIMUM_INVOICE_LINES` server setting. The deployment template defaults it to 1,000.)
+* When a line has a `quantity`, its `lineAmount` must equal `quantity × unitPrice`.
+* The line totals must add up to `invoiceAmount`, which can't be zero. A line's total is `quantity × unitPrice` when it has a `quantity`, and `lineAmount` otherwise. The comparison is exact, so round your amounts the same way on both sides.
+* `unitOfMeasure`, if provided, must match an `ErpUnitOfMeasure` **name** exactly (for example `Each`).
+* `deliveryToLocationCode`, if provided, must match an `ErpInstitutionLocation` code that is flagged as a delivery site.
+
+#### Chartstrings
+
+* A line can't have both `glSegments` and `ppmSegments`.
+* A line can't have both `glSegments` and `glSegmentString`, or both `ppmSegments` and `ppmSegmentString`. If any line breaks this rule, the chartstring checks stop at that line, so the lines after it aren't checked until it's fixed.
+* If the line has a `purchasingCategory` with accounts set up, the API replaces part of the chartstring with the category's values. The line total decides which one: at $4,670 or more the category's asset value is used, if it has one.
+  * GL: `account` becomes the category's asset account or default account.
+  * PPM: `expenditureType` becomes the category's asset or standard expenditure type, or its default GL account code if neither is set.
+* GL segments are then validated with the same [GL segment checks](/3%20GraphQL%20API/3.2%20Oracle%20ERP%20Data%20Server/3.2.3%20Action%20Requests/3.2.3.1%20GL%20Journal/HOME?id=gl-segment-checks) as the GL Journal, including the cross-validation rules and boundary application rules. Segment dates are checked against today's date.
+* PPM segments are validated with the same [PPM segment checks](/3%20GraphQL%20API/3.2%20Oracle%20ERP%20Data%20Server/3.2.3%20Action%20Requests/3.2.3.1%20GL%20Journal/HOME?id=ppm-segment-checks) as the GL Journal, using the `accountingDate` (or today's date).
+
+### Values the API Changes Before Submission
+
+The payload sent to Oracle can differ from what you submitted. The stored request (`actionRequestPayload` on the status) shows the final values.
+
+| Field                                            | Change                                                                                               |
+| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
+| `header.batchRequest`                            | Set to `false`.                                                                                      |
+| `invoiceLines.glSegmentString`                   | Parsed into `glSegments`.                                                                            |
+| `invoiceLines.ppmSegmentString`                  | Parsed into `ppmSegments`.                                                                           |
+| `invoiceLines.glSegments.account`                | Replaced with the purchasing category's default or asset account.                                    |
+| `invoiceLines.ppmSegments.expenditureType`       | Replaced with the purchasing category's expenditure type.                                            |
+| `invoiceDescription`, `invoiceLines.itemDescription` | Every character other than letters, digits, spaces and `_ + . $ # % -` is replaced with a space. |
+
+Unlike the GL Journal, the API doesn't write derived PPM values back into the payload. The organization and expenditure type keep the length you sent, and a blank award or funding source stays blank.
+
+### Checks Not Performed by the API
+
+Oracle may still reject an invoice that passes the API for these reasons. Any such failure appears in `processingResult` on a later status check.
+
+* A line without any chartstring isn't rejected.
+* A line with `glSegmentString` and `ppmSegmentString`, or with one segment object and the other kind's string, isn't rejected. The GL and PPM checks both run on it.
+* GL distributions aren't required to use an expense account.
+* `invoiceType` isn't compared with the sign of `invoiceAmount`.
+* `paymentMethodCode` and `businessUnit` aren't validated.
+* The start dates of the supplier and the supplier site aren't checked.
+* The unit price isn't compared with the PO line.
+
+### Invoice Payment Error Messages
+
+> Errors specific to invoice payments. GL and PPM chartstring errors are the same as the GL Journal's.
+
+<!-- tells: off -->
+| Message                                                                                                                  | Property                         |
+| ------------------------------------------------------------------------------------------------------------------------ | -------------------------------- |
+| You are not allowed to submit AP Invoice Payments with invoiceSourceCode: %s.                                            | `invoiceSourceCode`              |
+| Supplier Number (%s) is invalid.                                                                                         | `supplierNumber`                 |
+| The given supplier (%s) is not eligible because the Invoice date: %s is not within the supplier active end date.         | `supplierNumber`                 |
+| Supplier Site Code (%s) is invalid.                                                                                      | `supplierSiteCode`               |
+| The given supplier site (%s) is not eligible for use on Invoice documents.                                               | `supplierSiteCode`               |
+| The given supplier site (%s) is not eligible because the Invoice date: %s is not within the supplier site active end date. | `supplierSiteCode`             |
+| Invoice number (%s) already exist for SupplierNumber (%s) and SupplierSiteCode (%s).                                     | `invoiceNumber`                  |
+| Payment Term  (%s) is invalid.                                                                                           | `paymentTerms`                   |
+| Accounting Date (%s) does not belong to an open Accounting Period.                                                       | `accountingDate`                 |
+| Purchase Order number (%s) does not exist for SupplierNumber (%s).                                                       | `purchaseOrderNumber`            |
+| The given PO number can not accept invoices. Current Status: (%s)                                                        | `purchaseOrderNumber`            |
+| Purchase order line number is required when Purchase Order invoice.                                                      | `lines.purchaseOrderLineNumber`  |
+| Purchase Order Line Number (%s) does not exist on PO                                                                     | `lines.purchaseOrderLineNumber`  |
+| LineType 'Quantity'  must include values for (quantity), (unitPrice) and (unitOfMeasure).                                | `lines.purchaseOrderLineNumber`  |
+| Quantity on invoice cannot exceed quantity on PO. PO has (%s), while invoice has (%s) on line (%s)                       | `lines.purchaseOrderLineNumber`  |
+| Units Of measure on invoice must match units of measure on PO. PO has (%s), while invoice has (%s) on line (%s)          | `lines.purchaseOrderLineNumber`  |
+| Invoice lines cannot be empty.                                                                                           | `invoiceLines`                   |
+| Invoice lines cannot exceeds %d.                                                                                         | `invoiceLines.length`            |
+| Invalid price (%s), quantity (%s)and amount (%s) on invoice line.                                                        | `invoiceLines[n].invoiceLines.lineAmount` |
+| Invoice lines sum is not equal to  invoice amount.                                                                       | `invoiceAmount`                  |
+| Unit of measure (%s) is not valid.                                                                                       | `lines.unitOfMeasure`            |
+| Delivery location code (%s) is not valid.                                                                                | `lines.deliveryToLocationCode`   |
+| Exactly one segment type is required.  A line may not contain both PPM and GL segment attributes.                        | `[glSegments \| ppmSegments]`    |
+| Cannot enter both: glSegments and glSegmentString                                                                        | `lines.glSegments`               |
+| Cannot enter both: ppmSegments and ppmSegmentString                                                                      | `lines.ppmSegments`              |
+<!-- tells: on -->
+
+The `[n]` in `invoiceLines[n].invoiceLines.lineAmount` counts only the lines that have a `quantity`, starting at 0. GL and PPM chartstring errors use the paths `invoiceLines[n].glSegments.<segment>` and `invoiceLines[n].ppmSegments.<segment>`, where `[n]` is the line's position in `invoiceLines`, starting at 0.
 
 
 #### Data Object to Oracle Mapping
@@ -231,25 +242,25 @@ This request allows the submitting boundary application to create payment reques
 
 | Property Name | GraphQL Type                                      | Notes                                                              |
 | ------------- | ------------------------------------------------- | ------------------------------------------------------------------ |
-| header        | [`ActionRequestHeaderInput`](./1_CommonTypes.md)! | Header information required on all action requests                 |
+| header        | [`ActionRequestHeaderInput`](/3%20GraphQL%20API/3.2%20Oracle%20ERP%20Data%20Server/3.2.3%20Action%20Requests/3.2.3.0%20Common%20Types/HOME?id=actionrequestheaderinput)! | Header information required on all action requests                 |
 | payload       | `ScmInvoicePaymentInput`!                         | The main payload used to create the payment in Oracle.  See below. |
 
 <!-- | preValidate   | Boolean                                           | Whether to run more time consuming validations before sending to Oracle. | -->
 
 * Child Request Objects:
-  * [`ActionRequestHeaderInput`](./1_CommonTypes.md)
+  * [`ActionRequestHeaderInput`](/3%20GraphQL%20API/3.2%20Oracle%20ERP%20Data%20Server/3.2.3%20Action%20Requests/3.2.3.0%20Common%20Types/HOME?id=actionrequestheaderinput)
   * `DistributionInput`
-    * [`GlSegmentInput`](./1_CommonTypes.md)
-    * [`GlSegmentString`](./1_CommonTypes.md)
+    * [`GlSegmentInput`](/3%20GraphQL%20API/3.2%20Oracle%20ERP%20Data%20Server/3.2.3%20Action%20Requests/3.2.3.0%20Common%20Types/HOME?id=glsegmentinput)
+    * [`GlSegmentString`](/3%20GraphQL%20API/3.2%20Oracle%20ERP%20Data%20Server/3.2.3%20Action%20Requests/3.2.3.0%20Common%20Types/HOME)
     * `glDistributionSetCode` : String
-    * [`PpmSegmentInput`](./1_CommonTypes.md)
+    * [`PpmSegmentInput`](/3%20GraphQL%20API/3.2%20Oracle%20ERP%20Data%20Server/3.2.3%20Action%20Requests/3.2.3.0%20Common%20Types/HOME?id=ppmsegmentinput)
 
 
 #### Response Objects
 
 * `ScmInvoicePaymentStatusOutput`
   * Child Request Objects:
-    * [`ActionRequestStatus`](./1_CommonTypes.md)
+    * [`ActionRequestStatus`](/3%20GraphQL%20API/3.2%20Oracle%20ERP%20Data%20Server/3.2.3%20Action%20Requests/3.2.3.0%20Common%20Types/HOME?id=actionrequeststatus)
 
 #### Object Properties
 
@@ -287,9 +298,9 @@ This request allows the submitting boundary application to create payment reques
 | unitOfMeasureCode       | NonEmptyTrimmedString25                 | The unit of measure for the quantity invoiced.                                   |
 | unitPrice               | Float                                   | The price charged per unit of a good or service                                  |
 |                         |                                         | **GL Distribution / PPM Costing Fields**                                         |
-| glSegments              | [`GlSegmentInput`](./1_CommonTypes.md)  |                                                                                  |
+| glSegments              | [`GlSegmentInput`](/3%20GraphQL%20API/3.2%20Oracle%20ERP%20Data%20Server/3.2.3%20Action%20Requests/3.2.3.0%20Common%20Types/HOME?id=glsegmentinput)  |                                                                                  |
 | glSegmentString         | String                                  | Delimited complete GL segment string.                                            |
-| ppmSegments             | [`PpmSegmentInput`](./1_CommonTypes.md) | PPM POET segment values                                                          |
+| ppmSegments             | [`PpmSegmentInput`](/3%20GraphQL%20API/3.2%20Oracle%20ERP%20Data%20Server/3.2.3%20Action%20Requests/3.2.3.0%20Common%20Types/HOME?id=ppmsegmentinput) | PPM POET segment values                                                          |
 
 <!--
 ##### `ScmPaymentStatusOutput`
@@ -298,7 +309,7 @@ This request allows the submitting boundary application to create payment reques
 
 | Property Name         | Type                                         | Notes                                                                                                     |
 | --------------------- | -------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| requestStatus         | [`ActionRequestStatus`](./1_CommonTypes.md)! | General action request status and tracking information.                                                   |
+| requestStatus         | [`ActionRequestStatus`](/3%20GraphQL%20API/3.2%20Oracle%20ERP%20Data%20Server/3.2.3%20Action%20Requests/3.2.3.0%20Common%20Types/HOME?id=actionrequeststatus)! | General action request status and tracking information.                                                   |
 |                       |                                              | **ScmPayment-Specific Properties**                                                                        |
 | paymentProcessRequest | String                                       | The name of payment batch or quick payment identifier.  Only populated once the payment has been created. |
 |                       |                                              |                                                                                                           |

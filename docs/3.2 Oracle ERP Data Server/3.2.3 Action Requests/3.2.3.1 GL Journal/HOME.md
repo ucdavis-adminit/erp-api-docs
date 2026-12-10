@@ -163,22 +163,22 @@ While lines with `glSegments` and `ppmSegments` are posted to different ledgers,
 
 | Property Name | GraphQL Type                                      | Notes                                                              |
 | ------------- | ------------------------------------------------- | ------------------------------------------------------------------ |
-| header        | [`ActionRequestHeaderInput`](./1_CommonTypes.md)! | Header information required on all action requests                 |
+| header        | [`ActionRequestHeaderInput`](/3%20GraphQL%20API/3.2%20Oracle%20ERP%20Data%20Server/3.2.3%20Action%20Requests/3.2.3.0%20Common%20Types/HOME?id=actionrequestheaderinput)! | Header information required on all action requests                 |
 | payload       | `GlJournalInput`!                                 | The main payload used to create the journal in Oracle.  See below. |
 
 <!-- | preValidate   | Boolean                                           | Whether to run more time consuming validations before sending to Oracle. | -->
 
 * Child Request Objects:
-  * [`ActionRequestHeaderInput`](./1_CommonTypes.md)
+  * [`ActionRequestHeaderInput`](/3%20GraphQL%20API/3.2%20Oracle%20ERP%20Data%20Server/3.2.3%20Action%20Requests/3.2.3.0%20Common%20Types/HOME?id=actionrequestheaderinput)
   * `GlJournalLineInput`
-    * [`GlSegmentInput`](./1_CommonTypes.md)
-    * [`PpmSegmentInput`](./1_CommonTypes.md)
+    * [`GlSegmentInput`](/3%20GraphQL%20API/3.2%20Oracle%20ERP%20Data%20Server/3.2.3%20Action%20Requests/3.2.3.0%20Common%20Types/HOME?id=glsegmentinput)
+    * [`PpmSegmentInput`](/3%20GraphQL%20API/3.2%20Oracle%20ERP%20Data%20Server/3.2.3%20Action%20Requests/3.2.3.0%20Common%20Types/HOME?id=ppmsegmentinput)
 
 ### Response Objects
 
 * `GlJournalRequestStatusOutput`
   * Child Request Objects:
-    * [`ActionRequestStatus`](./1_CommonTypes.md)
+    * [`ActionRequestStatus`](/3%20GraphQL%20API/3.2%20Oracle%20ERP%20Data%20Server/3.2.3%20Action%20Requests/3.2.3.0%20Common%20Types/HOME?id=actionrequeststatus)
 
 ### Object Properties
 
@@ -206,10 +206,10 @@ While lines with `glSegments` and `ppmSegments` are posted to different ledgers,
 | Property Name            | Type                                    | Notes                                                                                                                                                                                                                       |
 | ------------------------ | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 |                          |                                         | **GL Distribution / PPM Costing Fields**                                                                                                                                                                                    |
-| glSegments               | [`GlSegmentInput`](./1_CommonTypes.md)  | GL Segment fields.  Only those with non-default values need to be filled.                                                                                                                                                   |
+| glSegments               | [`GlSegmentInput`](/3%20GraphQL%20API/3.2%20Oracle%20ERP%20Data%20Server/3.2.3%20Action%20Requests/3.2.3.0%20Common%20Types/HOME?id=glsegmentinput)  | GL Segment fields.  Only those with non-default values need to be filled.                                                                                                                                                   |
 | glSegmentString          | GlSegmentString                         | Delimited complete GL segment string.  All fields of the GL Accounting Key must be provided.                                                                                                                                |
 |                          |                                         | PPM POET segment values.  If provided, this will override any provided GL segments.                                                                                                                                         |
-| ppmSegments              | [`PpmSegmentInput`](./1_CommonTypes.md) | PPM POET segment values.  If provided, this will override any provided or default GL segments.  Any non-provided values which are present in the ppmSegmentDefaults property of the header will be filled in automatically. |
+| ppmSegments              | [`PpmSegmentInput`](/3%20GraphQL%20API/3.2%20Oracle%20ERP%20Data%20Server/3.2.3%20Action%20Requests/3.2.3.0%20Common%20Types/HOME?id=ppmsegmentinput) | PPM POET segment values.  If provided, this will override any provided or default GL segments.  Any non-provided values which are present in the ppmSegmentDefaults property of the header will be filled in automatically. |
 | ppmSegmentString         | PpmSegmentString                        | Delimited complete PPM segment string.  All required segments must be provided.  Award and funding source are optional on non-sponsored projects.                                                                           |
 |                          |                                         | **Transaction Line Details**                                                                                                                                                                                                |
 | creditAmount             | NonNegativeFloat                        | Debit amount of the GL transaction or PPM Cost.  Only one of debitAmount and creditAmount may be specified on a line.                                                                                                       |
@@ -217,7 +217,7 @@ While lines with `glSegments` and `ppmSegments` are posted to different ledgers,
 | externalSystemIdentifier | GlReferenceField10!                     | This 10-character field is intended to aid with linking boundary systems transactions to Oracle Cloud summarized journal entries for the purposes of reconciliation.                                                        |
 | externalSystemReference  | GlReferenceField25                      | This 25-character field is intended to aid in additional linking of boundary systems transactions, as needed, to Oracle Cloud summarized journal entries for the purposes of reconciliation.                                |
 | ppmComment               | GlDescriptionField40                    | Expenditure comment for PPM transactions.  Will be ignored for GL transactions.     
-| glide                    | [`GlideInput`](./1_CommonTypes.md)      | GLIDe fields. These fields are optional.                                         |
+| glide                    | [`GlideInput`](/3%20GraphQL%20API/3.2%20Oracle%20ERP%20Data%20Server/3.2.3%20Action%20Requests/3.2.3.0%20Common%20Types/HOME?id=glideinput)      | GLIDe fields. These fields are optional.                                         |
 
 #### `GlJournalRequestStatusOutput`
 
@@ -228,87 +228,119 @@ While lines with `glSegments` and `ppmSegments` are posted to different ledgers,
 
 | Property Name     | Type                                         | Notes                                                                                                          |
 | ----------------- | -------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| requestStatus     | [`ActionRequestStatus`](./1_CommonTypes.md)! | General action request status and tracking information.                                                        |
-| validationResults | [`ValidationResponse`](./1_CommonTypes.md)   | Errors found when validatating the payload data.  These must be corrected before the request will be accepted. |
+| requestStatus     | [`ActionRequestStatus`](/3%20GraphQL%20API/3.2%20Oracle%20ERP%20Data%20Server/3.2.3%20Action%20Requests/3.2.3.0%20Common%20Types/HOME?id=actionrequeststatus)! | General action request status and tracking information.                                                        |
+| validationResults | [`ValidationResponse`](/3%20GraphQL%20API/3.2%20Oracle%20ERP%20Data%20Server/3.2.3%20Action%20Requests/3.2.3.0%20Common%20Types/HOME?id=validationresponse)   | Errors found when validatating the payload data.  These must be corrected before the request will be accepted. |
 
 
 ## GLJournal API Validations
 
+Validation runs in two stages. The GraphQL server checks the payload's shape first; if that fails you get a standard GraphQL `errors` array and no request status. If the shape is fine, the API runs the data checks below against a local copy of Oracle data.
+
+The data checks run in three steps, and a step only runs if the one before it found no errors:
+
+1. [Journal-level checks](/3%20GraphQL%20API/3.2%20Oracle%20ERP%20Data%20Server/3.2.3%20Action%20Requests/3.2.3.1%20GL%20Journal/HOME?id=journal-level-checks): source, category, accounting period and date.
+2. [Line structure checks](/3%20GraphQL%20API/3.2%20Oracle%20ERP%20Data%20Server/3.2.3%20Action%20Requests/3.2.3.1%20GL%20Journal/HOME?id=line-structure-checks): line count, segment type, amounts and balancing.
+3. [GL segment checks](/3%20GraphQL%20API/3.2%20Oracle%20ERP%20Data%20Server/3.2.3%20Action%20Requests/3.2.3.1%20GL%20Journal/HOME?id=gl-segment-checks) and [PPM segment checks](/3%20GraphQL%20API/3.2%20Oracle%20ERP%20Data%20Server/3.2.3%20Action%20Requests/3.2.3.1%20GL%20Journal/HOME?id=ppm-segment-checks) on every line.
+
+So a journal with a closed accounting period reports only the period error, even if its lines also have bad chartstrings. The [request header checks](/3%20GraphQL%20API/3.2%20Oracle%20ERP%20Data%20Server/3.2.3%20Action%20Requests/3.2.3.1%20GL%20Journal/HOME?id=request-header-checks) always run. Within a step, every error found is returned in `validationResults.errorMessages`, with the matching property path at the same index in `validationResults.messageProperties`. Any error rejects the whole request.
+
+The GL and PPM segment checks on this page are shared. Purchase requisitions, invoice payments, AR invoices and the `glValidateChartstring` / `ppmSegmentsValidate` queries all run the same checks, and their pages link here.
+
 ### Per GraphQL Data Model and Type Resolvers
 
-> This set of validations will be enforced by the GraphQL parser and data type definitions.
+> Enforced by the GraphQL parser and the data types in the schema.
 
-* Valid JSON data structure
-* Required fields (enforced by GraphQL data model)
-* Ensure required fields are non-blank. (enforced by GraphQL data model)
-* Ensure fields are formatted properly (enforced by GraphQL data model)
-* Verify maximum lengths on fields.  (enforced by GraphQL data model)
-  * (e.g., `TrimmedNonEmptyString240`)
+* Valid JSON data structure.
+* Required fields are present: `journalSourceName`, `journalCategoryName`, `journalName`, `journalReference` and `journalLines`, and `externalSystemIdentifier` on every line.
+* String fields are non-blank after trimming and within their maximum length (for example `journalReference` ≤ 25 characters and `externalSystemIdentifier` ≤ 10 characters).
+* `accountingDate` is a `YYYY-MM-DD` date.
+* `debitAmount` and `creditAmount` are not negative.
+* `GlSegmentInput` has `entity`, `fund`, `department` and `account`, and every segment matches its format.
+* `PpmSegmentInput` has `project`, `task`, `organization` and `expenditureType`.
+* `glSegmentString` and `ppmSegmentString` match their delimited formats.
 
 ### Request Header Checks
 
-* Validate API user's Consumer ID is valid and active.
-  * (The Consumer ID is extracted from API authentication.)
-* Validate supplied Journal Source Name exists and is active
-  * Verify Journal Source is allowed for the calling API consumer.
-* Validate Journal Category is `UCD Recharge`
-* Verify that the given `consumerTrackingId` has not been previously used on an accepted request.
+* `boundaryApplicationName` must be provided.
+* The consumer ID taken from your API credentials must exist and be enabled. (Any `consumerId` in the header is replaced with the authenticated one.)
+* `consumerTrackingId` must not match a request you previously submitted successfully. Rejected and `validateOnly` requests aren't saved, so you can reuse their tracking IDs.
 
-### Data Validation
+### Defaults Applied Before Validation
 
-#### Overall
+* `accountingDate`: if omitted, today's date.
+* `accountingPeriodName`: if omitted, the period containing the `accountingDate`.
+* `glSegmentString` / `ppmSegmentString`: parsed into `glSegments` / `ppmSegments`. If a line has both the object and the string of the same kind, the object is used and the string is discarded.
+* Consumer settings: the API looks up the mapping for your consumer ID, your `journalSourceName` and your `journalCategoryName`. If the integration team has set [feature flags](/6.X%20Integration%20Platform%20Infrastructure/6.5%20Support%20Tables/6.5.2%20Consumer%20Information/HOME?id=consumer-feature-flags) on that mapping, they relax some of the rules below. Each rule a flag affects names the flag.
 
-* Verify that the accounting date, if given, is not in the future.
-* If no accounting date is given, set to the current date.
-* Accounting Period Validation
-  * If no accounting period given, derive the period from the accounting date
-  * If an accounting period was given, verify that the accounting date falls within the period.  (Periods align with the calendar months.)
-  * Verify the period is open to accept transactions and is not an adjustment period.  (E.g., period 13)
-* Verify that at least two journal lines have been provided.
-* Verify number of lines `<=` 10000 (Preliminary number - may be adjusted based on performance testing.)
-* Verify that all lines have GL or PPM segment values.
-* Verify no line was given both GL and PPM segments.
-* Verify that every line has exactly one positive, non-zero amount in the debit or credit amount fields.
-* Verify that the total of debits and credits are equal.
+### Journal-Level Checks
 
-#### GL Transactions
+* `journalCategoryName` must be `UCD Recharge`.
+* Your consumer ID must have an enabled consumer mapping for this `journalSourceName` and `journalCategoryName`.
+* `journalReference` must not be blank.
+* At least one journal line is required.
+* No more than 10,000 lines. (The limit is set by the `MAXIMUM_JOURNAL_LINES` server setting.)
+* `accountingDate` must not be in the future.
+* The accounting period:
+  * must exist;
+  * must have been opened (a period with status *Never Opened* is rejected);
+  * must have status *Open* or *Future*, so closed periods are rejected;
+  * must not be an adjustment period (for example period 13);
+  * must not be past its cutoff. Today must be on or before the period's journal cutoff date, or its end date if it has no cutoff date. With the `allow_ext_period_cutoff` flag, the period's *extended* journal cutoff date is used instead, when the period has one.
+* `accountingDate` must fall within the start and end dates of the accounting period.
 
-* The presence of `glSegments` will override `glSegmentString`.
-* If `glSegmentString` provided, it must parse properly, and contain all 11 segments in the correct order.
-* Verify that the 4 required segments have been provided and are not all zeros. (`entity`, `fund`, `department`, `account`)
-* If a non-blank and non-zeroes `project` has been provided, verify that the project is not a PPM Managed project.
-  * (Managed projects must be submitted on lines using the `ppmSegments` or `ppmSegmentString` properties.)
-* Verify values given in each GL segment
-  * Value must be a valid value for the segment.
-  * Value must be active on the accounting date between the segment's start and end date.
-  * Segment must be a detail-level value.  (Segments are assigned a level in a hierarchy, only the lowest level values are valid for transactions.)
+### Line Structure Checks
 
-#### CVRs (Cross-Validation Rules)
+* At least two journal lines are required.
+* Each line must have exactly one kind of chartstring: GL (`glSegments` or `glSegmentString`) or PPM (`ppmSegments` or `ppmSegmentString`). A line with both kinds, or neither, is rejected.
+* Each line must have a non-blank `externalSystemIdentifier`.
+* Each line must have a positive amount in `debitAmount` or `creditAmount`.
+* Total debits must equal total credits, to the cent. GL and PPM lines balance together.
 
-| Rule ID              | Description                                                                                                                                                |
-| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `EXP_PURPOSE_REQ`    | Expense transactions must have a purpose                                                                                                                   |
-| `AUX_FUND_PURPOSE`   | Auxiliary Funds (1100C and below) should only be used for Auxiliary Enterprise (76) purposes                                                               |
-| `CAPITAL_ACCT_FUND`  | Ensure Capital Asset (16000B and below) and Accumulated Depreciation (16500B and below) Accounts are only used with NICA Funds (4000A and below)           |
-| `DEPR_ACCT_PURPOSE`  | Depreciation expenses (54000A and below) must use purpose code 65                                                                                          |
-| `AGENCY_FUND_ACCT`   | Funds held for others (Account 22700B and below) should only be used with Agency Funds (5000A and below)                                                   |
-| `INTEREST_FUND_ACCT` | Accounts under parent 23500C, 29500C should only be used with Split Interest Fund under parent 2210B                                                       |
-| `SUBCONT_ACCT_FUND`  | Sub-contract services (53300B and below) should only be used with Federal Funds (2000B, 2085B and below)                                                   |
-| `PDST_ACCT_FUND`     | Professional Degree Supplemental Tuition Revenue (40100C and below) may only be used with PDST Funds (1410C and below)                                     |
-| `INTEXP_ACCT_FUND`   | Commercial Paper and Long-Term Debt Interest expenses (58000C and 58020C and below) must be recorded in an appropriate Debt Service Fund (2400B and below) |
-| `UCDH_BS_DEPT`       | Balance sheet transactions in UCDH Entity 3210 may only be recorded in department 9500000                                                                  |
-| `UCDH_FUND_ENTITY`   | UCD Operating Funds (12000) may only be used within the UCDH Entity 3210                                                                                   |
-| `CAP_EXP_SALES_FUND` | Purchases to be Capitalized (52500B and below) may not be recorded on a Sales and Services fund (12100)                                                    |
-| `COFI_NO_EXTREVENUE` | External Revenue accounts may not be used with Common University Funds (13U0D and below)                                                                   |
-| `HATCHFUND_PURPOSE`  | ANR Expenses with Hatch Funds (2085C, 2086C, 2087C, 2088C and below) must use Organized Research purpose codes.                                            |
-| `SMITHFUND_PURPOSE`  | ANR (Entity 3310) Smith Lever Federal Appropriations (2090C and below) must only be used for Public Service purposes (62)                                  |
-| `SMITHFUND_PROGRAM`  | ANR (Entity 3310) Smith Lever Federal Appropriations (2090C and below) must only be used for ANR Local Programs (91B and below)                            |
+### GL Segment Checks
 
-<!-- | `ANRDEPT_ENTITY`     | UC ANR Departments (991000B and below) may only be used with ANR Entity Code 3310                                                                          | -->
+* `entity`, `fund`, `department` and `account` are required and may not be all zeros.
+* Each segment that isn't all zeros is looked up in Oracle data and must:
+  * exist;
+  * be enabled;
+  * be a detail value, not a summary-only (parent) value;
+  * be active today, between its start and end dates. Segment dates are checked against today's date, not the `accountingDate`.
+* A `project` must be a GL-only project, a descendant of `GLG000000A`. Managed (PPM) projects must be sent on lines with PPM segments. The `allow_ppm_project` flag removes this restriction.
+* The segments must pass the [cross-validation rules](/3%20GraphQL%20API/3.2%20Oracle%20ERP%20Data%20Server/3.2.3%20Action%20Requests/3.2.3.1%20GL%20Journal/HOME?id=cross-validation-rules), the [entity restrictions](/3%20GraphQL%20API/3.2%20Oracle%20ERP%20Data%20Server/3.2.3%20Action%20Requests/3.2.3.1%20GL%20Journal/HOME?id=entity-purpose-restrictions) and the [boundary application rules](/3%20GraphQL%20API/3.2%20Oracle%20ERP%20Data%20Server/3.2.3%20Action%20Requests/3.2.3.1%20GL%20Journal/HOME?id=boundary-application-rules) below.
+* If all of the above pass and the 11-segment combination already exists in Oracle, it must not be disabled.
 
-#### Entity/Purpose Restrictions
+#### Cross-Validation Rules
 
-Purpose code use is limited by entity.  Only combinations on the table below are allowed.   (Extracted from DEV2 / SUAT 6/15/23)
+These mirror Oracle's cross-validation rules (CVRs). "Below" means the value itself or any descendant of it in the segment hierarchy. A rule is only checked when the segments it compares are present on the line. For example, `EXP_PURPOSE_REQ` isn't checked when `purpose` is left out of `glSegments`.
+
+| Rule ID              | Description                                                                                                                                                                                       |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `EXP_PURPOSE_REQ`    | Expense accounts (`5XXXXX` and below) must have a purpose other than `00`.                                                                                                                        |
+| `AUX_FUND_PURPOSE`   | Expenses on Auxiliary Funds (`1100C` and below) must use purpose `76` (Auxiliary Enterprises), and purpose `76` may only be used with Auxiliary Funds.                                            |
+| `DEPR_ACCT_PURPOSE`  | Depreciation accounts (`54000A` and below) must use purpose `65`.                                                                                                                                 |
+| `AGENCY_FUND_ACCT`   | Funds Held for Others accounts (`22700B` and below) may only be used with Agency Funds (`5000A` and below).                                                                                       |
+| `SUBCONT_ACCT_FUND`  | Sub-contract service accounts (`53300B` and below) may only be used with Contracts and Grants (`2000B`) or Federal Appropriations (`2085B`) funds and below.                                      |
+| `CAPITAL_ACCT_FUND`  | Capital Asset (`16000B`) and Accumulated Depreciation (`16500B`) accounts and below may only be used with NICA Funds (`4000A` and below).                                                         |
+| `CAP_EXP_SALES_FUND` | Purchases to be Capitalized accounts (`52500B` and below) may not be used with Sales and Services funds (`1210D` and below).                                                                      |
+| `COFI_NO_EXTREVENUE` | Revenue accounts under `40000A`, `40500A`, `41000A`, `43000A`, `44000A`, `45000A`, `46900A` or `46910A` may not be used with University Common funds (`13U0D` and below).                         |
+| `UCDH_FUND_ENTITY`   | Hospital Income funds (`12000` and below) may only be used with the UCDH entity (`3210` and below).                                                                                               |
+| `SMITHFUND_PURPOSE`  | ANR (entity `3310` and below) expenses on Smith Lever Federal Appropriations (`2090C` and below) must use the Public Service purpose (`62` and below).                                             |
+| `SMITHFUND_PROGRAM`  | ANR (entity `3310` and below) expenses on Smith Lever Federal Appropriations (`2090C` and below) must use an ANR Local program (`91B` and below).                                                 |
+| AES Common Fund      | The AES Common Operating Fund (`13U02` and below) may only be used with purposes `45` (AES Research), `78` (Financial Aid), `43` (Academic Support) or `00`.                                      |
+| Impairment           | Impairment of Capital Asset accounts (`53700B` and below) must use purpose `66`, and purpose `66` may only be used with those accounts.                                                           |
+| Gift Funds           | Gift funds (`1010C`, `1020C`, `3000C`, `6000C`, `7000C`, `8000C` and below) may only be used with accounts under `74000B`, `46900B`, `48000B`, `48200B`, `48220B`, `48230B`, `48311C`, `1XXXXX`, `2XXXXX`, `3XXXXX`, `5XXXXX` or `8XXXXX`. |
+| Financial Control    | Accounts `102030`, `780030`, `780035`, `785030`, `785035`, `724030`, `725030` and `830030` may not be used with entities under `131B` or `132B`. Accounts `102120`, `780120`, `780125`, `785120`, `785125`, `724120`, `725120` and `830120` may not be used with entities under `133B`. |
+
+The API doesn't check every Oracle CVR. These are not checked, so a journal that breaks one passes API validation and fails when Oracle imports it:
+
+* `INTEREST_FUND_ACCT`: accounts under `23500C` or `29500C` only with Split Interest funds under `2210B`.
+* `PDST_ACCT_FUND`: Professional Degree Supplemental Tuition revenue (`40100C`) only with PDST funds (`1410C`).
+* `INTEXP_ACCT_FUND`: interest expense (`58000C`, `58020C`) only with Debt Service funds (`2400B`).
+* `UCDH_BS_DEPT`: balance sheet transactions in entity `3210` only in department `9500000`.
+* `HATCHFUND_PURPOSE`: ANR expenses on Hatch funds (`2085C`–`2088C`) only with Organized Research purposes.
+
+#### Entity Purpose Restrictions
+
+Purpose code use is limited by entity. Only the combinations configured in Oracle's related values for the `UCD Entity` and `UCD Purpose` value sets are allowed, and the error message lists the purposes allowed for the entity. The table below was extracted from DEV2 / SUAT on 6/15/23 and may be out of date.
 
 [](./entity-purpose-restrictions.txt ':include :type=markdown')
 
@@ -324,28 +356,32 @@ SELECT value_1 as entity, s1.name as entity_name, value_2 as purpose, s2.name as
 ORDER BY entity, purpose
 -->
 
-#### Entity/Department Restrictions
+#### Entity Department Restrictions
 
-Department code use is limited by entity.  Only combinations defined within Oracle are allowed.  The error messages for these types of issues will contain the allowed entity codes.
+Department code use is limited by entity. Only combinations defined within Oracle are allowed, and the error message lists the entity codes allowed for the department. A department with no entities configured in Oracle is rejected with an `ORACLE CONFIG ERROR` message. That needs to be fixed in Oracle, not in your payload.
 
-#### Boundary Application Additional Rules
+Both restrictions are skipped when the entity is all zeros or when the entity, purpose or department failed its own lookup.
 
-* _Net Position Accounts are not allowed_
-  * Disallow all transactions if the account is a child of `3XXXXX`
-* _Salary and Benefit Accounts are not allowed_
-  * Disallow transactions where the account is a child of one of:
-    * `50000A` : Salaries and Wages
-    * `50500A` : Pension Benefits
-    * `50600A` : Retiree Health Benefits
-    * `50700A` : Other Employee Benefits
-* _Purchases to be capitalized must be recorded in PPM._
-  * Disallow accounts which are children of `52500B`
+#### Boundary Application Rules
+
+These aren't Oracle CVRs. They keep boundary systems away from accounts and funds that are managed centrally. Each one can be lifted for a single consumer mapping by the [feature flag](/6.X%20Integration%20Platform%20Infrastructure/6.5%20Support%20Tables/6.5.2%20Consumer%20Information/HOME?id=consumer-feature-flags) shown.
+
+| Rule                                                                                                                                                       | Lifted by              |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
+| Net Position accounts (`3XXXXX` and below) are not allowed.                                                                                                | `allow_net_position`   |
+| Salary and benefit accounts (`50000A`, `50500A`, `50600A`, `50700A` and below) are not allowed. The reimbursement accounts `500099` and `501099` are always allowed. | `allow_payroll`        |
+| Purchases to be Capitalized accounts (`52500B` and below) are not allowed. Record them on a capital project in PPM instead.                                | `allow_capital_in_gl`  |
+| Restricted COFI funds may not be used on expense accounts. (See below.)                                                                                    | `allow_cofi`           |
+| Contracts and Grants funds (`2000B` and below) are not allowed. These are managed by PPM sponsored projects; send the costs on a PPM line instead.          | `allow_ppm_restr_fund` |
+| The `project` segment must be a GL-only project (see above).                                                                                               | `allow_ppm_project`    |
 
 ##### COFI Fund Restrictions
 
-Common Operating Funds are distributed to by the budget office.  The funds below may not be used on expenditures, but will be expensed to by the central office.  Instead of using one of these funds, boundary systems should use fund `13U00` or `13U02` (depending on the college) in place of any of the funds below.
+Common Operating Funds are distributed by the budget office. The restricted funds may not be used on expense accounts, but will be expensed to by the central office. Instead, boundary systems should use fund `13U00` or `13U02` (depending on the college).
 
-See: <https://financeandbusiness.ucdavis.edu/aggie-enterprise/about/cofi/resources> for more information.
+The restriction doesn't apply to departments under Central Finance (`100000C`) or Central Operations (`COFM00C`), or to the ANR entity (`3310` and below).
+
+The list of restricted funds is maintained in the `erp_cofi_fund` table (funds with the restrict flag set). The funds below were restricted when this page was written. See: <https://financeandbusiness.ucdavis.edu/aggie-enterprise/about/cofi/resources> for more information.
 
 | Fund Number | Name                                  |
 | ----------- | ------------------------------------- |
@@ -376,63 +412,121 @@ See: <https://financeandbusiness.ucdavis.edu/aggie-enterprise/about/cofi/resourc
 | 69993       | CAMPUS ASSESSMENT FUND                |
 | 75079       | GIFT FEE                              |
 
-#### PPM Costs
+#### GL Segment Warnings
 
-* The presence of `ppmSegments` will override `ppmSegmentString`.
-* If `ppmSegmentString` provided, it must parse properly, and contain either the first 4 or all 6 segments in the correct order.
-* Verify that the 4 required segments have been provided. (`project`, `task`, `organization`, `expenditureType`)
-* Verify values given in each PPM segment
-  * Value must be a valid value for the segment.
-  * Value must be active on the accounting date between the segment's start and end date.
-  * See below for details on the checks performed on each segment.
+A segment whose end date is less than 30 days away passes validation but is returned in `validationWarnings`, so you can update the chartstring before it expires. Warnings never reject a request.
 
+### PPM Segment Checks
 
-##### Project Validations
+PPM segments are checked against the journal's `accountingDate` (today's date if none was given). Checks on a segment are skipped when the segment is blank.
 
-* Project must be `ACTIVE` or `PENDING_CLOSE`
-* Project must not be a departmental-default project (starting with `DKO`)
-* Project must not be a template project
-* Project must have an established budget (of any amount)
-* Accounting date must be within the project's start and completion dates.
+#### Project
 
-##### Task Validations
+* The project must exist.
+* Projects starting with `DKO` are reserved for kickout transactions and are rejected. The `allow_dko_project` flag allows them.
+* Its status must be `ACTIVE` or `PENDING_CLOSE`.
+* It must not be a template project.
+* It must have a budget (of any amount).
+* The accounting date must be within the project's start and completion dates.
 
-* Task must be valid for the project.
-* Task must be marked as chargeable.
-* Accounting date must be within the task's start and finish dates.
+The checks stop at the first failure among the `DKO`, status and template checks. The task, award, funding source and expenditure type checks below still run as long as the project exists.
 
-##### Organization Validations
+#### Task
 
-* Organization must be enabled.
-* Accounting date must be within the organization's effective start and end dates.
+* The task must belong to the project.
+* It must be chargeable.
+* The accounting date must be within the task's start and finish dates.
 
-##### Expenditure Type Validations
+#### Organization
 
-* Expenditure type must be enabled.
-* Accounting date must be within the expenditure type's start and end dates.
-* **Special Case: Revenue Accounts**
-  * PPM Does not allow revenue on transactions.  Special handling has been added to address this through the integration processes.  Specific GL Natural Accounts are allowed to be used on PPM transactions by boundary systems.  These are NOT set up as PPM Expenditure Types within Oracle, but an exception is made to the validation rules to allow them to be passed through so that responsive budgetary adjustments may be processed.
-  * Allowed revenue accounts are children of the parents below:
-    * `40090C` - Self Supporting Degree Fees
-    * `40100C` - Professional Degree Supplemental Tuitions
-    * `40200C` - University Extension Program Fees
-    * `41000A` - Sales and Services of Educational Activities
-    * `48000A` - Non-Capital Private Gifts
-    * `77500C` - Internal Recharge Credit Interdepartmental within an Entity
+* Only the first 7 characters are used. The rest of the value is dropped.
+* The organization must exist.
+* It must be enabled, and the accounting date must be within its effective start and end dates.
 
-##### Award Validation
+#### Expenditure Type
 
-* Award should only be included on sponsored projects and is **required** on sponsored projects.
-* Award must be associated with the project.
-* If left blank on a sponsored project, the operation will attempt to find a default.  If one can not be found, then the transaction will fail validation.  This will likely be due to an incomplete project setup which must be corrected in Oracle before transactions against that project may be submitted.
-* Accounting date must be within the award's start and close dates.
+* Only the first 6 characters are used. The rest of the value is dropped.
+* The expenditure type must exist.
+* Salary and benefit expenditure types (`50000A`, `50500A`, `50600A`, `50700A` and below) skip the remaining checks. With the `allow_payroll` flag, every expenditure type skips them.
+* **Revenue accounts.** PPM does not allow revenue on transactions, but certain GL revenue accounts may be sent as expenditure types so that budgetary adjustments can be processed. These aren't PPM expenditure types in Oracle; the integration platform accepts them anyway. They are:
+  * children of `41000A` (Sales and Services of Educational Activities) and `48000A` (Non-Capital Private Gifts);
+  * children of `40090C`, `40100C`, `40200C`, `40600C`, `48540C`, `74000C`, `77500C`, `78500C` and the old intercampus recharge credit parents `78501C`–`78512C`;
+  * the accounts `440001`, `440009`, `469000`, `816001` and `850200`.
 
-##### Funding Source Validation
+  A revenue account may only be used on an `Internal` project, and the task must have its GL posting program, purpose, fund and activity configured in Oracle.
+* Any other expenditure type must be allowed on the project's project type, if Oracle restricts it to specific project types. The `allow_any_ppm_exp_type` flag skips this check.
+* The accounting date must be within the expenditure type's start and end dates.
 
-* Funding source should only be included on sponsored projects and is required on sponsored projects.
-* Funding source must be associated with the project / award combination.
-* If left blank on a sponsored project, the operation will attempt to find a default.  If one can not be found, then the transaction will fail validation.  This will likely be due to an incomplete project setup which must be corrected in Oracle before transactions against that project may be submitted.
-* Accounting date must be within the funding source's from and to dates.
+#### Award
+
+Only checked on sponsored projects. On other projects the award isn't validated.
+
+* If the award is blank or all zeros, the project's default award is used. If the project has none, the line is rejected. This usually means the project setup in Oracle is incomplete and must be fixed before transactions can be sent to it.
+* The award must be linked to the project.
+* Its status must be `ACTIVE`, `UNDER_AMENDMENT`, `EXPIRED`, `HOLD` or `N/A`.
+* The accounting date must be within the award's start and close dates.
+
+#### Funding Source
+
+Only checked on sponsored projects. On other projects the funding source isn't validated.
+
+* The University Common funds `13U00`, `13U01` and `13U02` are rejected. General-funded tasks may not receive external revenue.
+* If the funding source is blank or all zeros, the project's default funding source is used. If the project has none, the line is rejected.
+* The funding source must be linked to the project.
+* The funding source's dates aren't checked.
+
+### Values the API Changes Before Submission
+
+The stored request (`actionRequestPayload` on the status) shows the final values.
+
+| Field                                                  | Change                                                                       |
+| ------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| `accountingDate`                                       | Set to today when omitted.                                                   |
+| `accountingPeriodName`                                 | Set to the period containing the `accountingDate` when omitted.              |
+| `journalLines.glSegmentString`                         | Parsed into `glSegments`.                                                    |
+| `journalLines.ppmSegmentString`                        | Parsed into `ppmSegments`.                                                   |
+| `journalLines.ppmSegments.organization`                | Cut to its first 7 characters.                                               |
+| `journalLines.ppmSegments.expenditureType`             | Cut to its first 6 characters.                                               |
+| `journalLines.ppmSegments.award` and `.fundingSource`  | Filled in with the project's defaults on sponsored projects when left blank. |
+
+### Checks Not Performed by the API
+
+Oracle may still reject a journal that passes the API for these reasons. Any such failure appears in `processingResult` on a later status check.
+
+* The Oracle CVRs listed under [Cross-Validation Rules](/3%20GraphQL%20API/3.2%20Oracle%20ERP%20Data%20Server/3.2.3%20Action%20Requests/3.2.3.1%20GL%20Journal/HOME?id=cross-validation-rules) as not checked.
+* A cross-validation rule whose segment is left out of `glSegments` (for example no `purpose` on an expense account).
+* GL segment start and end dates against the `accountingDate`. The API compares them with today's date.
+* A line with both `debitAmount` and `creditAmount` filled in.
+* `journalSourceName` itself. The API only checks that your consumer mapping allows it.
+
+### GL Journal Error Messages
+
+> Errors specific to journals. Line numbers in these messages and the `[n]` indexes in property paths both start at 0, so line `0` is the first journal line.
+
+<!-- tells: off -->
+| Message                                                                                                                       | Property                                     |
+| ----------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| Invalid Journal Category Passed.  Must be: "UCD Recharge".                                                                   | `journalCategoryName`                        |
+| You are not allowed to use that Journal Source / Category combination (%s, %s).                                              | `journalSourceName`                          |
+| journalReference is required                                                                                                  | `payload.journalReference`                   |
+| Journal lines cannot be empty.                                                                                                | `journalLines`                               |
+| Journal lines cannot exceed %d.                                                                                               | `journalLines.length`                        |
+| Date (%s) can not be after current date.                                                                                      | `accountingDate`                             |
+| Accounting period %s does not exist.                                                                                          | `accountingPeriodName`                       |
+| Accounting period %s is not open for posting transactions.                                                                   | `accountingPeriodName`                       |
+| Accounting period %s has been closed and may no longer be used.                                                              | `accountingPeriodName`                       |
+| Accounting period %s is an adjustment period. Adjustment periods may not be used.                                            | `accountingPeriodName`                       |
+| It is past the cutoff date for Accounting period %s. (%s) You must update to use an accounting date for the current period.  | `accountingPeriodName`                       |
+| It is past the final cutoff date for Accounting period %s. (%s) You must update to use an accounting date for the current period. | `accountingPeriodName`                  |
+| Accounting dates (%s) must fall within the start and end dates of the given accounting period (%s).                          | `accountingDate`                             |
+| Journals must have at least 2 journal lines.                                                                                  | `lines.length`                               |
+| Exactly one segment type is required.  A line may not contain both PPM and GL segment attributes.                            | `[glSegments \| ppmSegments]`                |
+| externalSystemIdentifier is required on line %s                                                                               | `journalLines[n].systemIdentifier`           |
+| Line %s: Must have a positive non-zero amount in either the debitAmount or creditAmount fields.                              | `journalLines[n].credit, journalLines[n].debit` |
+| Credits and debits of journal lines must balance to zero. Total Debits: %s - Total Credits: %s                               | `[creditAmount \| debitAmount]`              |
+<!-- tells: on -->
+
+GL segment errors use the path `journalLines[n].glSegments.<segment>`, for example `journalLines[2].glSegments.fund`. For a cross-validation rule, `<segment>` is the segment the rule's message is about. PPM segment errors use `journalLines[n].ppmSegments.<segment>`. The disabled-combination error has no property.
 
 
 ## Example `glJournalRequest` Requests

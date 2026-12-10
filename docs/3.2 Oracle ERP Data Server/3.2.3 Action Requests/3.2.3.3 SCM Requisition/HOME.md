@@ -11,7 +11,7 @@ The API validates the payload against a local copy of Oracle data before accepti
 
 The correct chartstring, supplier and purchasing category for a given purchase are business decisions outside this documentation. This API checks that the values you send are valid in Oracle and usable on a requisition. The lookup operations listed below can help you build a payload that will pass.
 
-See [Validations](./ScmPurchaseRequisition-3-validations.md) for the full list of checks, including the values the API changes on your behalf before submission.
+See [Validations](/3%20GraphQL%20API/3.2%20Oracle%20ERP%20Data%20Server/3.2.3%20Action%20Requests/3.2.3.3%20SCM%20Requisition/HOME?id=scmpurchaserequisition-api-validations) for the full list of checks, including the values the API changes on your behalf before submission.
 
 #### Access Controls
 
@@ -96,7 +96,7 @@ Most rejected requisitions fail on a value that doesn't match Oracle exactly. Th
 | Requester's Oracle role               | `erpUserRoleByUserIdAndRole`                                | `erp:reader-role`     |
 | GL and PPM chartstrings               | `glValidateChartSegments`, `glValidateChartstring`, `ppmSegmentsValidate` | See the GL Journal docs |
 
-The GL and PPM chartstring lookups are described in the [GL Journal summary](../3.2.3.1%20GL%20Journal/GlJournal-1-summary.md).
+The GL and PPM chartstring lookups are described in the [GL Journal summary](/3%20GraphQL%20API/3.2%20Oracle%20ERP%20Data%20Server/3.2.3%20Action%20Requests/3.2.3.1%20GL%20Journal/HOME?id=supporting-operations).
 
 #### Related Lookup Objects
 
@@ -121,23 +121,23 @@ The GL and PPM chartstring lookups are described in the [GL Journal summary](../
 
 | Property Name | GraphQL Type                                                               | Notes                                          |
 | ------------- | -------------------------------------------------------------------------- | ---------------------------------------------- |
-| header        | [`ActionRequestHeaderInput`](../3.2.3.0%20Common%20Types/1_CommonTypes.md)! | Header information required on all action requests. |
+| header        | [`ActionRequestHeaderInput`](/3%20GraphQL%20API/3.2%20Oracle%20ERP%20Data%20Server/3.2.3%20Action%20Requests/3.2.3.0%20Common%20Types/HOME?id=actionrequestheaderinput)! | Header information required on all action requests. |
 | payload       | `ScmPurchaseRequisitionInput`!                                             | The requisition to create. See below.          |
 
 * Child Request Objects:
-  * [`ActionRequestHeaderInput`](../3.2.3.0%20Common%20Types/1_CommonTypes.md)
+  * [`ActionRequestHeaderInput`](/3%20GraphQL%20API/3.2%20Oracle%20ERP%20Data%20Server/3.2.3%20Action%20Requests/3.2.3.0%20Common%20Types/HOME?id=actionrequestheaderinput)
   * `ScmPurchaseRequisitionLineInput`
     * `ScmPurchaseRequisitionDistributionInput`
-      * [`GlSegmentInput`](../3.2.3.0%20Common%20Types/1_CommonTypes.md)
-      * [`PpmSegmentInput`](../3.2.3.0%20Common%20Types/1_CommonTypes.md)
+      * [`GlSegmentInput`](/3%20GraphQL%20API/3.2%20Oracle%20ERP%20Data%20Server/3.2.3%20Action%20Requests/3.2.3.0%20Common%20Types/HOME?id=glsegmentinput)
+      * [`PpmSegmentInput`](/3%20GraphQL%20API/3.2%20Oracle%20ERP%20Data%20Server/3.2.3%20Action%20Requests/3.2.3.0%20Common%20Types/HOME?id=ppmsegmentinput)
 
 ### Response Objects
 
 * `ScmPurchaseRequisitionRequestStatusOutput`
   * Child Objects:
-    * [`ActionRequestStatus`](../3.2.3.0%20Common%20Types/1_CommonTypes.md)
-    * [`ProcessingResult`](../3.2.3.0%20Common%20Types/ProcessingResult.md)
-    * [`ValidationResponse`](../3.2.3.0%20Common%20Types/1_CommonTypes.md)
+    * [`ActionRequestStatus`](/3%20GraphQL%20API/3.2%20Oracle%20ERP%20Data%20Server/3.2.3%20Action%20Requests/3.2.3.0%20Common%20Types/HOME?id=actionrequeststatus)
+    * [`ProcessingResult`](/3%20GraphQL%20API/3.2%20Oracle%20ERP%20Data%20Server/3.2.3%20Action%20Requests/3.2.3.0%20Common%20Types/HOME?id=data-object-processingresult)
+    * [`ValidationResponse`](/3%20GraphQL%20API/3.2%20Oracle%20ERP%20Data%20Server/3.2.3%20Action%20Requests/3.2.3.0%20Common%20Types/HOME?id=validationresponse)
 
 ### Object Properties
 
@@ -185,9 +185,9 @@ The GL and PPM chartstring lookups are described in the [GL Journal summary](../
 | percent          | NonNegativeFloat                                              | Share of the line charged to this distribution. On `Quantity` lines, percentages on a line must total 100. Don't mix with `quantity` on the same line. |
 | quantity         | NonNegativeFloat                                              | Units charged to this distribution. On `Quantity` lines, distribution quantities must total the line quantity. Don't mix with `percent` on the same line. |
 | amount           | NonNegativeFloat                                              | Accepted and passed through, but not currently validated against the line. |
-| glSegments       | [`GlSegmentInput`](../3.2.3.0%20Common%20Types/1_CommonTypes.md) | GL chartstring as individual fields. Entity, fund, department and account are required. |
+| glSegments       | [`GlSegmentInput`](/3%20GraphQL%20API/3.2%20Oracle%20ERP%20Data%20Server/3.2.3%20Action%20Requests/3.2.3.0%20Common%20Types/HOME?id=glsegmentinput) | GL chartstring as individual fields. Entity, fund, department and account are required. |
 | glSegmentString  | GlSegmentString                                               | GL chartstring as one delimited string with all 11 segments. Can't be sent together with `glSegments`. |
-| ppmSegments      | [`PpmSegmentInput`](../3.2.3.0%20Common%20Types/1_CommonTypes.md) | PPM (POET) chartstring for managed projects. Project, task, organization and expenditure type are required. Leave award and funding source blank; the API derives them. |
+| ppmSegments      | [`PpmSegmentInput`](/3%20GraphQL%20API/3.2%20Oracle%20ERP%20Data%20Server/3.2.3%20Action%20Requests/3.2.3.0%20Common%20Types/HOME?id=ppmsegmentinput) | PPM (POET) chartstring for managed projects. Project, task, organization and expenditure type are required. Leave award and funding source blank; the API derives them. |
 | ppmSegmentString | PpmSegmentString                                              | PPM chartstring as one delimited string. If `ppmSegments` is also sent, `ppmSegments` is used. |
 
 #### `ScmPurchaseRequisitionLineType` (enum)
@@ -203,9 +203,9 @@ The GL and PPM chartstring lookups are described in the [GL Journal summary](../
 
 | Property Name     | Type                                                                        | Notes |
 | ----------------- | --------------------------------------------------------------------------- | ----- |
-| requestStatus     | [`ActionRequestStatus`](../3.2.3.0%20Common%20Types/1_CommonTypes.md)!      | Request ID, tracking IDs and current status (`PENDING`, `REJECTED`, `VALIDATED`, `INPROCESS`, `COMPLETE`, `ERROR`, ...). |
-| processingResult  | [`ProcessingResult`](../3.2.3.0%20Common%20Types/ProcessingResult.md)       | Results of the integration jobs that submitted the request to Oracle. Empty until processing starts. |
-| validationResults | [`ValidationResponse`](../3.2.3.0%20Common%20Types/1_CommonTypes.md)        | Validation errors. Populated on the create call. `errorMessages` and `messageProperties` line up by index. |
+| requestStatus     | [`ActionRequestStatus`](/3%20GraphQL%20API/3.2%20Oracle%20ERP%20Data%20Server/3.2.3%20Action%20Requests/3.2.3.0%20Common%20Types/HOME?id=actionrequeststatus)!      | Request ID, tracking IDs and current status (`PENDING`, `REJECTED`, `VALIDATED`, `INPROCESS`, `COMPLETE`, `ERROR`, ...). |
+| processingResult  | [`ProcessingResult`](/3%20GraphQL%20API/3.2%20Oracle%20ERP%20Data%20Server/3.2.3%20Action%20Requests/3.2.3.0%20Common%20Types/HOME?id=data-object-processingresult)       | Results of the integration jobs that submitted the request to Oracle. Empty until processing starts. |
+| validationResults | [`ValidationResponse`](/3%20GraphQL%20API/3.2%20Oracle%20ERP%20Data%20Server/3.2.3%20Action%20Requests/3.2.3.0%20Common%20Types/HOME?id=validationresponse)        | Validation errors. Populated on the create call. `errorMessages` and `messageProperties` line up by index. |
 
 ### Read Objects
 
@@ -223,7 +223,7 @@ The data checks don't stop at the first problem. Every error found is returned i
 > Enforced by the GraphQL parser and the data types in the schema.
 
 * Valid JSON data structure.
-* Required fields are present. (See [Data Types](./ScmPurchaseRequisition-2-dataTypes.md).)
+* Required fields are present. (See [Data Types](/3%20GraphQL%20API/3.2%20Oracle%20ERP%20Data%20Server/3.2.3%20Action%20Requests/3.2.3.3%20SCM%20Requisition/HOME?id=request-object-data-types).)
 * `NonEmptyTrimmedString*` fields are non-blank after trimming and within their maximum length (e.g., `description` ≤ 240 characters).
 * `requesterEmailAddress` is a well-formed email address.
 * `transactionDate` and `requestedDeliveryDate` are `YYYY-MM-DD` dates.
@@ -244,7 +244,7 @@ The data checks don't stop at the first problem. Every error found is returned i
 * `requestedDeliveryDate`: if omitted on a line, set to 7 days after the submission date.
 * `transactionDate`: if omitted, today's date is used for the supplier and supplier site date checks.
 * `batchRequest`: always set to `false`. Requisitions aren't batched.
-* Consumer settings: the API looks up the mapping for your consumer ID, your `requisitionSourceName` and the category `SCM Requisition`. If the integration team has set feature flags on that mapping (for example to allow a PPM project in GL segments), they relax the matching rules below.
+* Consumer settings: the API looks up the mapping for your consumer ID, your `requisitionSourceName` and the category `SCM Requisition`. If the integration team has set [feature flags](/6.X%20Integration%20Platform%20Infrastructure/6.5%20Support%20Tables/6.5.2%20Consumer%20Information/HOME?id=consumer-feature-flags) on that mapping (for example `allow_ppm_project` to allow a PPM project in the GL `project` segment), they relax the matching rules below.
 
 ### Data Validation
 
@@ -273,7 +273,7 @@ Only checked when `agreementNumber` is provided.
 #### Lines
 
 * At least one line is required.
-* No more than 10,000 lines. (The limit is set by the `MAXIMUM_REQUISITION_LINES` server setting.)
+* No more than 10,000 lines. (The limit is set by the `MAXIMUM_REQUISITION_LINES` server setting. The deployment template defaults it to 1,000.)
 * `unitOfMeasure`, if provided, must match an `ErpUnitOfMeasure` **name** exactly (e.g., `Each`).
 * `purchasingCategoryName` must match an `ScmPurchasingCategory` name exactly.
 * `deliveryToLocationCode`, if provided, must match an `ErpInstitutionLocation` code that is flagged as a delivery site.
@@ -310,7 +310,7 @@ Only checked when `agreementNumber` is provided.
   * the category's asset account when the line total is $4,670 or more and the category has one;
   * otherwise the category's default account.
   * The line total is `quantity × unitPrice` for `Quantity` lines and `amount` for `Fixed_Price` lines.
-* The resulting segments are then validated with the same GL segment checks, cross-validation rules (CVRs) and boundary application rules as the GL Journal. See [GL Transactions and CVRs](../3.2.3.1%20GL%20Journal/GlJournal-3-validations.md). Segment dates are checked against today's date.
+* The resulting segments are then validated with the same GL segment checks, cross-validation rules (CVRs) and boundary application rules as the GL Journal. See [GL Segment Checks](/3%20GraphQL%20API/3.2%20Oracle%20ERP%20Data%20Server/3.2.3%20Action%20Requests/3.2.3.1%20GL%20Journal/HOME?id=gl-segment-checks). Segment dates are checked against today's date.
 * A `project` in GL segments must be a GL-only project, not a PPM managed project, unless your consumer mapping allows it.
 * If the 11-segment combination already exists in Oracle and is disabled, the distribution is rejected.
 
@@ -320,22 +320,22 @@ Only checked when `agreementNumber` is provided.
   * the category's asset expenditure type when the line total is $4,670 or more and the category has one;
   * otherwise the category's standard expenditure type;
   * if neither is set, the category's default GL account code.
-* The resulting segments are then validated with the same project, task, organization, expenditure type, award and funding source checks as the GL Journal. See [PPM Costs](../3.2.3.1%20GL%20Journal/GlJournal-3-validations.md). The accounting date for these checks is today.
+* The resulting segments are then validated with the same project, task, organization, expenditure type, award and funding source checks as the GL Journal. See [PPM Segment Checks](/3%20GraphQL%20API/3.2%20Oracle%20ERP%20Data%20Server/3.2.3%20Action%20Requests/3.2.3.1%20GL%20Journal/HOME?id=ppm-segment-checks). The accounting date for these checks is today.
 * Award and funding source are derived from the project for sponsored projects. Leave them blank.
-* After every other check passes, each PPM expenditure type must be valid for the line's purchasing category. If it isn't, the API swaps in a valid expenditure type for that category. If the category has none, the request is rejected.
+* Once the supplier, requester, line and distribution checks have all passed, each PPM expenditure type must be valid for the line's purchasing category. If it isn't, the API swaps in the first valid expenditure type for that category, in name order. If the category has none, the request is rejected. (The agreement check runs after this step.)
 
 ### Values the API Changes Before Submission
 
 The payload sent to Oracle can differ from what you submitted. The stored request (`actionRequestPayload` on the status) shows the final values.
 
-| Field                                            | Change |
-| ------------------------------------------------ | ------ |
-| `lines.requestedDeliveryDate`                    | Set to 7 days out when omitted. |
-| `lines.lineType`                                 | `Fixed_Price` becomes `Fixed Price`. |
-| `lines.distributions.glSegmentString`            | Parsed into `glSegments`. |
-| `lines.distributions.ppmSegmentString`           | Parsed into `ppmSegments`. |
-| `lines.distributions.glSegments.account`         | Replaced with the purchasing category's default or asset account. |
-| `lines.distributions.ppmSegments.expenditureType` | Replaced with the purchasing category's expenditure type. |
+| Field                                                       | Change                                                                                                                                                                                         |
+| ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `lines.requestedDeliveryDate`                               | Set to 7 days out when omitted.                                                                                                                                                                |
+| `lines.lineType`                                            | `Fixed_Price` becomes `Fixed Price`.                                                                                                                                                           |
+| `lines.distributions.glSegmentString`                       | Parsed into `glSegments`.                                                                                                                                                                      |
+| `lines.distributions.ppmSegmentString`                      | Parsed into `ppmSegments`.                                                                                                                                                                     |
+| `lines.distributions.glSegments.account`                    | Replaced with the purchasing category's default or asset account.                                                                                                                              |
+| `lines.distributions.ppmSegments.expenditureType`           | Replaced with the purchasing category's expenditure type.                                                                                                                                      |
 | `description`, `lines.itemDescription`, `lines.noteToBuyer` | Every character other than letters, digits, spaces and `_ + . $ # % -` is replaced with a space. Commas, apostrophes, slashes, parentheses, `&`, `@`, quotes and line breaks are all replaced. |
 
 ### Checks Not Performed by the API
@@ -353,38 +353,38 @@ Oracle may still reject a requisition that passes the API for these reasons. Any
 > Common errors specific to requisitions. GL and PPM chartstring errors are the same as the GL Journal's.
 
 <!-- tells: off -->
-| Message                                                                                                  | Property |
-| -------------------------------------------------------------------------------------------------------- | -------- |
-| Requisition lines cannot be empty.                                                                       | `lines` |
-| Requisition lines cannot exceed %d.                                                                      | `lines.length` |
-| Supplier Number (%s) is invalid.                                                                         | `ScmPurchaseRequisition.supplierNumber` |
-| The given supplier (%s) is not eligible because the Purchase Order date: %s is not within the supplier active end date. | `ScmPurchaseRequisition.supplierNumber` |
-| Supplier Site Code (%s) is invalid.                                                                      | `ScmPurchaseRequisition.supplierSiteCode` |
-| The given supplier site (%s) is not eligible for use on Purchase Order documents.                        | `ScmPurchaseRequisition.supplierSiteCode` |
-| The given supplier site (%s) is not eligible because the Purchase Order date: %s is not within the supplier site active end date. | `ScmPurchaseRequisition.supplierSiteCode` |
-| User (%s) is invalid.                                                                                    | `requesterEmailAddress` |
-| User (%s) is inactive                                                                                    | `requesterEmailAddress` |
-| Preparers must have the 'UCD_PORE_ADVANCED_PROCUREMENT_REQUESTER_JR' role in oracle to be listed as the preparer on a Requisition. | `requesterEmailAddress` |
-| %s is an unknown Agreement Number                                                                        | `supplierAgreement` |
-| Agreement status of %s is not eligible for use on new requisitions.                                      | `supplierAgreementDocumentStatus` |
-| Agreement ended on %s. It may not be used on new requisitions.                                           | `supplierAgreementDate` |
-| Unit of measure (%s) is not valid.                                                                       | `lines.unitOfMeasure` |
-| Purchasing category (%s) is not valid.                                                                   | `lines.purchasingCategoryName` |
-| Delivery location code (%s) is not valid.                                                                | `lines[n].deliveryToLocationCode` |
-| Delivery dates must be on or after today's date.                                                         | `lines[n].requestedDeliveryDate` |
-| LineType (%s) for line #%s is not valid, must be either 'Quantity' or 'Fixed_Price'.                     | `lines.lineType` |
-| Line #%s has lineType 'Quantity', which must include values for (quantity) and (unitPrice).             | `lines.lineType` |
-| Line #%s has lineType 'Quantity', which must not include a value for (amount) field.                    | `lines.lineType` |
-| Line #%s has lineType 'Fixed_Price', which must include an (amount) value.                              | `lines.lineType` |
-| Line #%s has lineType 'Fixed_Price', which must not include values for (quantity) or (unitPrice) fields. | `lines.lineType` |
-| Line %d: Cannot have both Quantity and Percent on the distributions.                                     | `lines.quantity` |
-| Line %d: Total Quantity on distributions must equal Line Quantity.                                       | `lines.quantity` |
-| Line %d: Distribution Percentages must total to 100.                                                     | `lines.percent` |
-| Line #%d, Distribution #%d has both glSegments and glSegmentString, which is not allowed.                | `lines.distributions` |
-| Line #%d, Distribution #%d has both GL and PPM segment values, which is not allowed.                     | `lines[n].distributions[n]` |
-| You must provide exactly one of glSegments or ppmSegments                                                | `lines` |
-| Requisition requests must use an expense account. %s is not an expense account                           | `lines[n].distributions[n].glSegments.account` |
-| Expenditure Type (%s) is not valid for purchasing Category (%s).                                         | `lines.purchasingCategoryName` |
+| Message                                                                                                                            | Property                                       |
+| ---------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| Requisition lines cannot be empty.                                                                                                 | `lines`                                        |
+| Requisition lines cannot exceed %d.                                                                                                | `lines.length`                                 |
+| Supplier Number (%s) is invalid.                                                                                                   | `ScmPurchaseRequisition.supplierNumber`        |
+| The given supplier (%s) is not eligible because the Purchase Order date: %s is not within the supplier active end date.            | `ScmPurchaseRequisition.supplierNumber`        |
+| Supplier Site Code (%s) is invalid.                                                                                                | `ScmPurchaseRequisition.supplierSiteCode`      |
+| The given supplier site (%s) is not eligible for use on Purchase Order documents.                                                  | `ScmPurchaseRequisition.supplierSiteCode`      |
+| The given supplier site (%s) is not eligible because the Purchase Order date: %s is not within the supplier site active end date.  | `ScmPurchaseRequisition.supplierSiteCode`      |
+| User (%s) is invalid.                                                                                                              | `requesterEmailAddress`                        |
+| User (%s) is inactive                                                                                                              | `requesterEmailAddress`                        |
+| Preparers must have the 'UCD_PORE_ADVANCED_PROCUREMENT_REQUESTER_JR' role in oracle to be listed as the preparer on a Requisition. | `requesterEmailAddress`                        |
+| %s is an unknown Agreement Number                                                                                                  | `supplierAgreement`                            |
+| Agreement status of %s is not eligible for use on new requisitions.                                                                | `supplierAgreementDocumentStatus`              |
+| Agreement ended on %s. It may not be used on new requisitions.                                                                     | `supplierAgreementDate`                        |
+| Unit of measure (%s) is not valid.                                                                                                 | `lines.unitOfMeasure`                          |
+| Purchasing category (%s) is not valid.                                                                                             | `lines.purchasingCategoryName`                 |
+| Delivery location code (%s) is not valid.                                                                                          | `lines[n].deliveryToLocationCode`              |
+| Delivery dates must be on or after today's date.                                                                                   | `lines[n].requestedDeliveryDate`               |
+| LineType (%s) for line #%s is not valid, must be either 'Quantity' or 'Fixed_Price'.                                               | `lines.lineType`                               |
+| Line #%s has lineType 'Quantity', which must include values for (quantity) and (unitPrice).                                        | `lines.lineType`                               |
+| Line #%s has lineType 'Quantity', which must not include a value for (amount) field.                                               | `lines.lineType`                               |
+| Line #%s has lineType 'Fixed_Price', which must include an (amount) value.                                                         | `lines.lineType`                               |
+| Line #%s has lineType 'Fixed_Price', which must not include values for (quantity) or (unitPrice) fields.                           | `lines.lineType`                               |
+| Line %d: Cannot have both Quantity and Percent on the distributions.                                                               | `lines.quantity`                               |
+| Line %d: Total Quantity on distributions must equal Line Quantity.                                                                 | `lines.quantity`                               |
+| Line %d: Distribution Percentages must total to 100.                                                                               | `lines.percent`                                |
+| Line #%d, Distribution #%d has both glSegments and glSegmentString, which is not allowed.                                          | `lines.distributions`                          |
+| Line #%d, Distribution #%d has both GL and PPM segment values, which is not allowed.                                               | `lines[n].distributions[n]`                    |
+| You must provide exactly one of glSegments or ppmSegments                                                                          | `lines`                                        |
+| Requisition requests must use an expense account. %s is not an expense account                                                     | `lines[n].distributions[n].glSegments.account` |
+| Expenditure Type (%s) is not valid for purchasing Category (%s).                                                                   | `lines.purchasingCategoryName`                 |
 <!-- tells: on -->
 
 Line and distribution numbers in messages start at 1. The `[n]` indexes in property paths start at 0, so `lines[0].distributions[1]` is the second distribution on the first line. GL and PPM chartstring errors use the same paths, for example `lines[0].distributions[1].glSegments.fund`.
@@ -452,7 +452,7 @@ The GraphQL property names and the "Req?" column match the current schema. The O
 | payload.lines.distributions.ppmSegments.award        |      | Derived from the project for sponsored projects                                                                                        |                                 |
 | payload.lines.distributions.ppmSegments.fundingSource |     | Derived from the project for sponsored projects                                                                                        |                                 |
 
-* `***` on line fields: required or forbidden depending on `lineType`. See [Validations](./ScmPurchaseRequisition-3-validations.md).
+* `***` on line fields: required or forbidden depending on `lineType`. See [Validations](/3%20GraphQL%20API/3.2%20Oracle%20ERP%20Data%20Server/3.2.3%20Action%20Requests/3.2.3.3%20SCM%20Requisition/HOME?id=scmpurchaserequisition-api-validations).
 * `***` on distribution fields: on `Quantity` lines, use `percent` or `quantity` to split the line, not both.
 * `glSegmentString` and `ppmSegmentString` are parsed into `glSegments` and `ppmSegments` before mapping.
 * Award and funding source are derived from the project. Organization must be provided.
